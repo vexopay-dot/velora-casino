@@ -4018,15 +4018,19 @@ document.body.classList.remove('splash-loading');
       }
     }
 
- function spinWheel(forcedIndex = null) {
-   if (isRouletteSpinning || (forcedIndex === null && getTotalBet() === 0)) return;
+    function spinWheel(forcedIndex = null) {
+      const validIndex = (typeof forcedIndex === 'number' && Number.isFinite(forcedIndex) && forcedIndex >= 0 && forcedIndex < WHEEL_NUMBERS.length)
+        ? forcedIndex
+        : null;
+      if (isRouletteSpinning || (validIndex === null && getTotalBet() === 0)) return;
       isRouletteSpinning = true;
       lastBets = {}; Object.entries(currentBets).forEach(([k, arr]) => lastBets[k] = [...arr]);
       document.querySelectorAll('.winner-flash').forEach(el => el.classList.remove('winner-flash'));
       resultBanner.textContent = 'Kulka w grze... Powodzenia!';
       updateRouletteUI();
 
-         const winningIndex = (forcedIndex !== null) ? forcedIndex : Math.floor(Math.random() * WHEEL_NUMBERS.length);
+      const winningIndex = (validIndex !== null) ? validIndex : Math.floor(Math.random() * WHEEL_NUMBERS.length);
+
       const winningNumber = WHEEL_NUMBERS[winningIndex];
       const duration = 8800 + Math.random() * 600;
       const startTime = performance.now();
@@ -4110,7 +4114,8 @@ document.body.classList.remove('splash-loading');
       }
       updateRouletteUI();
     }
-    spinBtn.addEventListener('click', spinWheel);
+        spinBtn.addEventListener('click', () => spinWheel(null));
+
 
     // ==========================================
     // 4. AUTOMATY 777
@@ -11469,45 +11474,37 @@ window.veloraActiveParty = party;
     // 32. HOTFIX RULETKI PARTY (ODBLOKOWANIE KOŁA I WYJŚCIA)
     // ==========================================
     (function initRoulettePartyHotfix() {
-      // 1. Zabezpieczenie: zawsze pozwól wyjść z ruletki przyciskiem Powrót
-      const backBtn = document.getElementById('backToMenuBtn') || document.querySelector('#rouletteView .back-btn, header .back-btn');
+      const backBtn = document.getElementById('backToMenuBtn');
       if (backBtn) {
         backBtn.addEventListener('click', () => {
           if (typeof currentView !== 'undefined' && currentView === 'roulette') {
-            if (typeof isSpinning !== 'undefined') isSpinning = false;
+            isRouletteSpinning = false;
+            backBtn.disabled = false;
             if (typeof switchView === 'function') switchView('menu');
           }
         }, true);
       }
 
-      // 2. Auto-odblokowanie po zakończeniu rundy na serwerze
       const waitSock = setInterval(() => {
         if (!window.veloraSocket) return;
         clearInterval(waitSock);
         const socket = window.veloraSocket;
 
         socket.on('roulette:unlock', () => {
-          if (typeof isSpinning !== 'undefined') isSpinning = false;
-          const spinBtn = document.getElementById('spinBtn');
-          if (spinBtn) spinBtn.disabled = false;
+          isRouletteSpinning = false;
+          if (typeof updateRouletteUI === 'function') updateRouletteUI();
         });
 
-        // Awaryjne odblokowanie po 11s, jeśli animacja koła rzuciła błąd
         socket.on('roulette:spin_result', () => {
           setTimeout(() => {
-            if (typeof isSpinning !== 'undefined' && isSpinning) {
-              isSpinning = false;
-              const spinBtn = document.getElementById('spinBtn');
-              if (spinBtn) spinBtn.disabled = false;
+            if (isRouletteSpinning) {
+              isRouletteSpinning = false;
+              if (typeof updateRouletteUI === 'function') updateRouletteUI();
             }
           }, 11000);
         });
       }, 300);
     })();
-
-
-  </script>
-
 
 
   </script>
