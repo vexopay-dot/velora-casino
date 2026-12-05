@@ -1,0 +1,26 @@
+{
+  "name": "velora-casino",
+  "version": "1.0.0",
+  "description": "Velora Casino — Ruletka, Automaty 777, Blackjack, Plinko, Dice i Crash",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder"
+  },
+  "build": {
+    "appId": "com.veloracasino.app",
+    "productName": "Velora Casino",
+    "win": {
+      "target": "portable",
+      "icon": "logo.png"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "socket.io": "^4.8.4"
+  }
+}
