@@ -472,27 +472,60 @@ io.on('connection', (socket) => {
       return;
     }
     m.accepted = true;
-    if (m.game === 'coinflip') {
-      const winner = Math.random() < 0.5 ? m.p1 : m.p2;
-      const side = winner.id === m.p1.id ? 'ORZEŁ' : 'RESZKA';
-      const payload = { matchId, bet: m.bet, p1: m.p1, p2: m.p2, winnerId: winner.id, winnerNick: winner.nick, side };
-      io.to(m.p1.id).emit('pvp:coinflip_result', payload);
-      io.to(m.p2.id).emit('pvp:coinflip_result', payload);
-      global.pvpMatches.delete(matchId);
-    } else if (m.game === 'rps') {
-      const payload = { matchId, bet: m.bet, p1: m.p1, p2: m.p2 };
-      io.to(m.p1.id).emit('pvp:rps_start', payload);
-      io.to(m.p2.id).emit('pvp:rps_start', payload);
-    } else if (m.game === 'ttt') {
-      const payload = { matchId, bet: m.bet, p1: m.p1, p2: m.p2, board: m.tttBoard, turn: m.tttTurn };
-      io.to(m.p1.id).emit('pvp:ttt_start', payload);
-      io.to(m.p2.id).emit('pvp:ttt_start', payload);
-    } else if (m.game === 'pool') {
-      const payload = { matchId, bet: m.bet, p1: m.p1, p2: m.p2, turn: m.p1.id };
+
+    if (m.game === 'pool') {
+      const payload = { matchId, bet: m.bet || 100, p1: m.p1, p2: m.p2, turn: m.p1.id };
       io.to(m.p1.id).emit('pvp:pool_start', payload);
       io.to(m.p2.id).emit('pvp:pool_start', payload);
+      return;
+    }
+
+    // Coinflip, RPS, TTT -> najpierw wchodzimy na stół wykładać żetony
+    m.bet = 0;
+    m.ready = { [m.p1.id]: false, [m.p2.id]: false };
+    const betPayload = { matchId, game: m.game, bet: m.bet, p1: m.p1, p2: m.p2, ready: m.ready };
+    io.to(m.p1.id).emit('pvp:table_bet_start', betPayload);
+    io.to(m.p2.id).emit('pvp:table_bet_start', betPayload);
+  });
+
+  socket.on('pvp:table_bet', ({ matchId, amount }) => {
+    const m = global.pvpMatches.get(matchId);
+    if (!m || !m.accepted) return;
+    m.bet = Math.max(0, Math.floor(Number(amount) || 0));
+    m.ready = { [m.p1.id]: false, [m.p2.id]: false };
+    const betPayload = { matchId, game: m.game, bet: m.bet, p1: m.p1, p2: m.p2, ready: m.ready };
+    io.to(m.p1.id).emit('pvp:table_bet_update', betPayload);
+    io.to(m.p2.id).emit('pvp:table_bet_update', betPayload);
+  });
+
+  socket.on('pvp:table_ready', ({ matchId }) => {
+    const m = global.pvpMatches.get(matchId);
+    if (!m || !m.accepted || m.bet < 5) return;
+    m.ready[socket.id] = !m.ready[socket.id];
+    const betPayload = { matchId, game: m.game, bet: m.bet, p1: m.p1, p2: m.p2, ready: m.ready };
+    io.to(m.p1.id).emit('pvp:table_bet_update', betPayload);
+    io.to(m.p2.id).emit('pvp:table_bet_update', betPayload);
+
+    if (m.ready[m.p1.id] && m.ready[m.p2.id]) {
+      if (m.game === 'coinflip') {
+        const winner = Math.random() < 0.5 ? m.p1 : m.p2;
+        const side = winner.id === m.p1.id ? 'ORZEŁ' : 'RESZKA';
+        const payload = { matchId, bet: m.bet, p1: m.p1, p2: m.p2, winnerId: winner.id, winnerNick: winner.nick, side };
+        io.to(m.p1.id).emit('pvp:coinflip_result', payload);
+        io.to(m.p2.id).emit('pvp:coinflip_result', payload);
+        global.pvpMatches.delete(matchId);
+      } else if (m.game === 'rps') {
+        const payload = { matchId, bet: m.bet, p1: m.p1, p2: m.p2 };
+        io.to(m.p1.id).emit('pvp:rps_start', payload);
+        io.to(m.p2.id).emit('pvp:rps_start', payload);
+      } else if (m.game === 'ttt') {
+        const payload = { matchId, bet: m.bet, p1: m.p1, p2: m.p2, board: m.tttBoard, turn: m.tttTurn };
+        io.to(m.p1.id).emit('pvp:ttt_start', payload);
+        io.to(m.p2.id).emit('pvp:ttt_start', payload);
+      }
     }
   });
+
 
   socket.on('pvp:rps_move', ({ matchId, move }) => {
     const m = global.pvpMatches.get(matchId);

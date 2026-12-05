@@ -11506,6 +11506,297 @@ window.veloraActiveParty = party;
       }, 300);
     })();
 
+    // ==========================================
+    // 33. PEŁNOEKRANOWE STOŁY 1v1 DLA GRACZY ONLINE + UKRYCIE INPUTÓW STAWKI
+    // ==========================================
+    (function initOnlinePvpFullTables() {
+      // 1. Ukryj pola wpisywania stawki w menu 1v1 (stawkę ustala się na stole żetonami)
+      ['pvpBetCoin', 'pvpBetRps', 'pvpBetTtt'].forEach(id => {
+        const inp = document.getElementById(id);
+        if (inp) inp.style.display = 'none';
+      });
+
+      const feltEl = document.getElementById('pvpTableFelt');
+      const pvpPopup = document.getElementById('pvpInvitePopup');
+      if (!feltEl) return;
+
+      function openTable(title) {
+        if (typeof switchView === 'function') {
+          switchView('pvpTable');
+          const brand = document.getElementById('headerBrand');
+          if (brand) brand.textContent = `♦ ${title}`;
+        }
+      }
+
+      function chipPileHTML(pot) {
+        const colors = ['#d4af37', '#dc2626', '#2563eb', '#16a34a', '#d4af37'];
+        const count = Math.min(8, Math.max(1, Math.ceil(pot / 50)));
+        const discs = Array.from({ length: count }, (_, i) =>
+          `<div class="poker-chip-disc" style="background:${colors[i % colors.length]}; bottom:${i * 6}px;"></div>`
+        ).join('');
+        return `<div class="chip-pile-stage"><div class="chip-stack-visual">${discs}</div><span class="chip-pile-label">PULA: ${pot} $</span></div>`;
+      }
+
+      function handSVG(move) {
+        if (move === 'paper') return `<svg class="rps-hand-svg" viewBox="0 0 100 100"><rect x="26" y="34" width="48" height="44" rx="12" fill="#f5cfa0" stroke="#7c4a21" stroke-width="3"/><rect x="28" y="10" width="9" height="32" rx="4" fill="#f5cfa0" stroke="#7c4a21" stroke-width="2.5"/><rect x="40" y="6" width="9" height="34" rx="4" fill="#f5cfa0" stroke="#7c4a21" stroke-width="2.5"/><rect x="52" y="8" width="9" height="32" rx="4" fill="#f5cfa0" stroke="#7c4a21" stroke-width="2.5"/><rect x="64" y="16" width="9" height="28" rx="4" fill="#f5cfa0" stroke="#7c4a21" stroke-width="2.5"/></svg>`;
+        if (move === 'scissors') return `<svg class="rps-hand-svg" viewBox="0 0 100 100"><rect x="28" y="42" width="44" height="38" rx="14" fill="#f5cfa0" stroke="#7c4a21" stroke-width="3"/><rect x="30" y="10" width="11" height="38" rx="5" fill="#f5cfa0" stroke="#7c4a21" stroke-width="2.5" transform="rotate(-12 35 45)"/><rect x="54" y="10" width="11" height="38" rx="5" fill="#f5cfa0" stroke="#7c4a21" stroke-width="2.5" transform="rotate(12 59 45)"/></svg>`;
+        return `<svg class="rps-hand-svg" viewBox="0 0 100 100"><rect x="22" y="30" width="56" height="46" rx="18" fill="#f5cfa0" stroke="#7c4a21" stroke-width="3"/><path d="M34 30v18M48 30v18M62 30v18" stroke="#7c4a21" stroke-width="2.5"/></svg>`;
+      }
+
+      const waitSock = setInterval(() => {
+        if (!window.veloraSocket) return;
+        clearInterval(waitSock);
+        const socket = window.veloraSocket;
+
+        // Podmiana starych listenerów z małego modala na pełnoekranowy stół
+        socket.off('pvp:incoming');
+        socket.off('pvp:coinflip_result');
+        socket.off('pvp:rps_start');
+        socket.off('pvp:ttt_start');
+        socket.off('pvp:ttt_update');
+
+        const gameTitles = { coinflip: 'Coinflip 1v1 VIP', rps: 'Papier Kamień Nożyce 1v1', ttt: 'Kółko i Krzyżyk 1v1', pool: '8-Ball Bilard' };
+
+        // Przychodzące wyzwanie (bez kwoty — stawkę ustalacie na stole)
+        socket.on('pvp:incoming', ({ matchId, fromNick, game, bet }) => {
+          if (!pvpPopup) return;
+          const stakeInfo = game === 'pool' ? ` o <strong>${bet} $</strong>` : ' (stawkę wyłożycie żetonami na stole)';
+          pvpPopup.innerHTML = `
+            <div style="font-weight:900; color:#fce397; font-size:14px;">⚔️ Wyzwanie 1v1!</div>
+            <div style="font-size:13px; color:#fff;"><strong>${fromNick}</strong> zaprasza Cię na <strong>${gameTitles[game] || game}</strong>${stakeInfo}!</div>
+            <div style="display:flex; gap:8px;">
+              <button class="action-btn spin-btn" id="pvpAccBtn" style="flex:1; padding:8px;">Usiądź do stołu</button>
+              <button class="action-btn" id="pvpDecBtn" style="flex:1; padding:8px;">Odrzuć</button>
+            </div>
+          `;
+          pvpPopup.classList.remove('view-hidden');
+          document.getElementById('pvpAccBtn').onclick = () => {
+            socket.emit('pvp:respond', { matchId, accept: true });
+            pvpPopup.classList.add('view-hidden');
+          };
+          document.getElementById('pvpDecBtn').onclick = () => {
+            socket.emit('pvp:respond', { matchId, accept: false });
+            pvpPopup.classList.add('view-hidden');
+          };
+        });
+
+        // A. FAZA WYKŁADANIA ŻETONÓW NA STOLE (ONLINE 1v1)
+        function renderOnlineBetTable({ matchId, game, bet, p1, p2, ready }) {
+          openTable(gameTitles[game] || 'Pojedynek 1v1');
+          const myReady = Boolean(ready && ready[socket.id]);
+          const chipsList = [
+            { val: 10, bg: '#2563eb' }, { val: 25, bg: '#16a34a' },
+            { val: 100, bg: '#dc2626' }, { val: 500, bg: '#d4af37' }
+          ];
+
+          feltEl.innerHTML = `
+            <div class="pvp-table-top">
+              <span class="pvp-vs-pill">${p1.nick} ${ready[p1.id] ? '✔' : '⏳'} vs ${p2.nick} ${ready[p2.id] ? '✔' : '⏳'}</span>
+              <button class="action-btn" id="onlineBetBack">← Wyjdź</button>
+            </div>
+            <div style="display:flex; flex-direction:column; align-items:center; gap:14px; margin:14px 0;">
+              ${chipPileHTML(bet * 2)}
+              <div style="font-size:13px; color:#fce397; font-weight:800;">Stawka na gracza: ${bet} $</div>
+              <div class="pvp-bet-tray">
+                ${chipsList.map(c => `<button class="pvp-chip-btn" style="background:${c.bg};" data-onl-chip="${c.val}">+${c.val}</button>`).join('')}
+                <button class="action-btn" id="onlClearBetBtn" style="padding:8px 12px;">Wyczyść</button>
+              </div>
+            </div>
+            <button class="action-btn spin-btn" id="onlReadyBtn" style="padding:12px 32px; font-size:15px;" ${bet < 5 || balance < bet ? 'disabled' : ''}>
+              ${myReady ? '✔ Gotowy (Czekam na przeciwnika...)' : `Gotowy! Postaw ${bet} $`}
+            </button>
+          `;
+
+          document.getElementById('onlineBetBack').onclick = () => switchView('menu');
+          document.getElementById('onlClearBetBtn').onclick = () => socket.emit('pvp:table_bet', { matchId, amount: 0 });
+          feltEl.querySelectorAll('[data-onl-chip]').forEach(btn => {
+            btn.onclick = () => {
+              const next = bet + parseInt(btn.dataset.onlChip, 10);
+              if (next > balance) { if (typeof playLoseSound === 'function') playLoseSound(); return; }
+              if (typeof playSoftChipPlace === 'function') playSoftChipPlace(1.15);
+              socket.emit('pvp:table_bet', { matchId, amount: next });
+            };
+          });
+          document.getElementById('onlReadyBtn').onclick = () => {
+            if (bet < 5 || balance < bet) return;
+            socket.emit('pvp:table_ready', { matchId });
+          };
+        }
+
+        socket.on('pvp:table_bet_start', renderOnlineBetTable);
+        socket.on('pvp:table_bet_update', renderOnlineBetTable);
+
+        // B. COINFLIP ONLINE NA STOLE (KRUPIER + MONETA 3D)
+        socket.on('pvp:coinflip_result', ({ bet, p1, p2, winnerId, winnerNick, side }) => {
+          openTable('Coinflip 1v1 VIP');
+          balance -= bet;
+          if (typeof updateSharedUI === 'function') updateSharedUI();
+          const iWon = winnerId === socket.id;
+          const isHeads = side === 'ORZEŁ';
+
+          feltEl.innerHTML = `
+            <div class="pvp-table-top">
+              <span class="pvp-vs-pill">${p1.nick} (ORZEŁ) vs ${p2.nick} (RESZKA)</span>
+              <button class="action-btn" id="onlCfBack">← Powrót</button>
+            </div>
+            <div class="cf-arena">
+              <svg width="110" height="82" viewBox="0 0 120 90">
+                <circle cx="60" cy="26" r="16" fill="#f5cfa0" stroke="#3d2800" stroke-width="2"/>
+                <path d="M30 88 C30 50, 90 50, 90 88 Z" fill="#18181b" stroke="#d4af37" stroke-width="2.5"/>
+                <polygon points="54,48 66,48 60,64" fill="#fff"/>
+                <polygon points="57,50 63,50 60,55" fill="#dc2626"/>
+              </svg>
+              <div style="font-size:13px; color:#fce397; font-weight:800;" id="onlCfMsg">Krupier: „Rzucam monetę o ${bet * 2} $!”</div>
+              <div class="cf-coin-scene">
+                <div class="cf-coin-3d" id="onlCfCoin">
+                  <div class="cf-coin-face cf-coin-front"><span style="font-size:32px;">V</span><span style="font-size:11px;">ORZEŁ</span></div>
+                  <div class="cf-coin-face cf-coin-back"><span style="font-size:32px;">$</span><span style="font-size:11px;">RESZKA</span></div>
+                </div>
+              </div>
+              ${chipPileHTML(bet * 2)}
+            </div>
+            <div id="onlCfRes" style="font-size:17px; font-weight:900; min-height:26px;"></div>
+          `;
+          document.getElementById('onlCfBack').onclick = () => switchView('menu');
+
+          setTimeout(() => {
+            document.getElementById('onlCfCoin').classList.add(isHeads ? 'toss-heads' : 'toss-tails');
+            if (typeof playSoftChipPlace === 'function') playSoftChipPlace(1.3);
+          }, 120);
+
+          setTimeout(() => {
+            if (iWon) {
+              balance += bet * 2;
+              if (typeof playWinSound === 'function') playWinSound(false);
+              if (typeof launchConfetti === 'function') launchConfetti(75);
+            } else if (typeof playLoseSound === 'function') playLoseSound();
+            if (typeof recordGameStat === 'function') recordGameStat(bet, iWon ? bet * 2 : 0);
+            if (typeof updateSharedUI === 'function') updateSharedUI();
+            document.getElementById('onlCfRes').innerHTML = iWon
+              ? `<span style="color:#4cff88;">🎉 WYPADŁ ${side} — WYGRAŁEŚ +${bet * 2} $!</span>`
+              : `<span style="color:#ff6b6b;">Wypadło ${side} — wygrał ${winnerNick}.</span>`;
+          }, 1950);
+        });
+
+        // C. PAPIER KAMIEŃ NOŻYCE ONLINE NA STOLE (2 RĘCE + ŻETONY)
+        socket.on('pvp:rps_start', ({ matchId, bet, p1, p2 }) => {
+          openTable('Papier Kamień Nożyce 1v1');
+          balance -= bet;
+          if (typeof updateSharedUI === 'function') updateSharedUI();
+
+          function renderOnlRps(msg = 'Wybierz swój ruch!') {
+            feltEl.innerHTML = `
+              <div class="pvp-table-top">
+                <span class="pvp-vs-pill">${p1.nick} vs ${p2.nick}</span>
+                <button class="action-btn" id="onlRpsBack">← Powrót</button>
+              </div>
+              <div class="rps-table-arena">
+                <div class="rps-hand-box"><div id="onlRpsL">${handSVG('rock')}</div><strong style="color:#fce397;">${p1.nick}</strong></div>
+                ${chipPileHTML(bet * 2)}
+                <div class="rps-hand-box rps-hand-right"><div id="onlRpsR">${handSVG('rock')}</div><strong style="color:#38bdf8;">${p2.nick}</strong></div>
+              </div>
+              <div id="onlRpsMsg" style="font-weight:800; color:#fff5cc; font-size:15px;">${msg}</div>
+              <div style="display:flex; gap:12px;">
+                <button class="action-btn spin-btn" data-omv="rock">Kamień</button>
+                <button class="action-btn spin-btn" data-omv="paper">Papier</button>
+                <button class="action-btn spin-btn" data-omv="scissors">Nożyce</button>
+              </div>
+            `;
+            document.getElementById('onlRpsBack').onclick = () => switchView('menu');
+            feltEl.querySelectorAll('[data-omv]').forEach(btn => {
+              btn.onclick = () => {
+                socket.emit('pvp:rps_move', { matchId, move: btn.dataset.omv });
+                document.getElementById('onlRpsMsg').textContent = 'Czekam na ruch przeciwnika...';
+                feltEl.querySelectorAll('[data-omv]').forEach(b => b.disabled = true);
+              };
+            });
+          }
+          renderOnlRps();
+
+          socket.off('pvp:rps_result');
+          socket.on('pvp:rps_result', ({ bet: b, m1, m2, winnerId }) => {
+            const lh = document.getElementById('onlRpsL');
+            const rh = document.getElementById('onlRpsR');
+            if (lh && rh) {
+              lh.firstElementChild.classList.add('rps-shaking-left');
+              rh.firstElementChild.classList.add('rps-shaking-right');
+            }
+            document.getElementById('onlRpsMsg').textContent = 'Raz... Dwa... Trzy!';
+            setTimeout(() => {
+              if (lh) lh.innerHTML = handSVG(m1);
+              if (rh) rh.innerHTML = handSVG(m2);
+              if (!winnerId) { renderOnlRps('Remis! Dogrywka — wybierz ponownie!'); return; }
+              const iWon = winnerId === socket.id;
+              if (iWon) { balance += b * 2; if (typeof playWinSound === 'function') playWinSound(false); if (typeof launchConfetti === 'function') launchConfetti(70); }
+              else if (typeof playLoseSound === 'function') playLoseSound();
+              if (typeof recordGameStat === 'function') recordGameStat(b, iWon ? b * 2 : 0);
+              if (typeof updateSharedUI === 'function') updateSharedUI();
+              document.getElementById('onlRpsMsg').innerHTML = iWon
+                ? `<span style="color:#4cff88;">🎉 WYGRAŁEŚ +${b * 2} $!</span>`
+                : `<span style="color:#ff6b6b;">Przegrana!</span>`;
+            }, 1150);
+          });
+        });
+
+        // D. KÓŁKO I KRZYŻYK ONLINE NA STOLE (KARTKA + OŁÓWEK + ŻETONY)
+        function renderOnlTtt({ matchId, bet, board, turn, winnerId, isDraw, p1, p2 }) {
+          openTable('Kółko i Krzyżyk 1v1');
+          const myTurn = turn === socket.id && !winnerId && !isDraw;
+          const myMark = socket.id === p1.id ? 'X' : 'O';
+          let msg = myTurn ? `Twoja kolej (${myMark}) — kliknij pole ołówkiem!` : 'Ruch przeciwnika...';
+          if (winnerId) msg = winnerId === socket.id ? `🎉 WYGRAŁEŚ +${bet * 2} $!` : 'Przegrana!';
+          if (isDraw) msg = `Remis! Zwrot ${bet} $.`;
+
+          feltEl.innerHTML = `
+            <div class="pvp-table-top">
+              <span class="pvp-vs-pill">${p1.nick} (X) vs ${p2.nick} (O)</span>
+              <button class="action-btn" id="onlTttBack">← Powrót</button>
+            </div>
+            <div class="ttt-table-arena">
+              ${chipPileHTML(bet * 2)}
+              <div class="ttt-paper-sheet">
+                <div class="ttt-paper-grid">
+                  ${board.map((c, i) => `<button class="ttt-paper-cell ${c === 'X' ? 'mark-x' : (c === 'O' ? 'mark-o' : '')}" data-oti="${i}" ${c || !myTurn ? 'disabled' : ''}>${c || ''}</button>`).join('')}
+                </div>
+              </div>
+            </div>
+            <div style="font-weight:800; font-size:15px; color:${winnerId === socket.id ? '#4cff88' : '#fce397'};">${msg}</div>
+          `;
+          document.getElementById('onlTttBack').onclick = () => switchView('menu');
+          feltEl.querySelectorAll('.ttt-paper-cell').forEach(btn => {
+            btn.onclick = () => {
+              if (typeof playSoftChipPlace === 'function') playSoftChipPlace(1.2);
+              socket.emit('pvp:ttt_move', { matchId, idx: parseInt(btn.dataset.oti, 10) });
+            };
+          });
+        }
+
+        socket.on('pvp:ttt_start', (data) => {
+          balance -= data.bet;
+          if (typeof updateSharedUI === 'function') updateSharedUI();
+          renderOnlTtt(data);
+        });
+
+        socket.on('pvp:ttt_update', (data) => {
+          renderOnlTtt(data);
+          if (data.winnerId === socket.id) {
+            balance += data.bet * 2;
+            if (typeof recordGameStat === 'function') recordGameStat(data.bet, data.bet * 2);
+            if (typeof updateSharedUI === 'function') updateSharedUI();
+            if (typeof playWinSound === 'function') playWinSound(false);
+            if (typeof launchConfetti === 'function') launchConfetti(70);
+          } else if (data.isDraw) {
+            balance += data.bet;
+            if (typeof recordGameStat === 'function') recordGameStat(data.bet, data.bet);
+            if (typeof updateSharedUI === 'function') updateSharedUI();
+          } else if (data.winnerId) {
+            if (typeof recordGameStat === 'function') recordGameStat(data.bet, 0);
+            if (typeof playLoseSound === 'function') playLoseSound();
+          }
+        });
+      }, 350);
+    })();
+
 
   </script>
 </body>
