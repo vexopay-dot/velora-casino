@@ -10,6 +10,7 @@ const io = new Server(server, { cors: { origin: '*' } });
 
 const users = new Map();
 const parties = new Map();
+const chatHistory = [];
 const PARTY_COLORS = ['#fce397', '#00e5ff', '#ff80ab'];
 
 function findSocketByNick(nick) {
@@ -20,15 +21,18 @@ function findSocketByNick(nick) {
   return null;
 }
 
+function broadcastLeaderboard() {
+  const list = Array.from(users.values())
+    .map(u => ({ nick: u.nick, balance: u.balance || 0, biggestWin: u.biggestWin || 0 }))
+    .sort((a, b) => b.balance - a.balance)
+    .slice(0, 10);
+  io.emit('leaderboard:update', list);
+}
+
 function broadcastParty(partyId) {
   const p = parties.get(partyId);
   if (!p) return;
-  const safeParty = {
-    id: p.id,
-    leaderId: p.leaderId,
-    inGame: p.inGame,
-    members: p.members
-  };
+  const safeParty = { id: p.id, leaderId: p.leaderId, inGame: p.inGame, members: p.members };
   p.members.forEach(m => io.to(m.id).emit('party:update', safeParty));
 }
 
@@ -46,13 +50,10 @@ function startPartyRouletteLoop(partyId) {
       clearInterval(p.timerInterval);
       return;
     }
-
     if (party.spinning) return;
 
     party.timeLeft--;
-    party.members.forEach(m => {
-      io.to(m.id).emit('roulette:timer', { timeLeft: party.timeLeft, spinning: false });
-    });
+    party.members.forEach(m => io.to(m.id).emit('roulette:timer', { timeLeft: party.timeLeft, spinning: false }));
 
     if (party.timeLeft <= 0) {
       const anyoneBet = party.members.some(m => m.bets && Object.keys(m.bets).length > 0);
@@ -62,7 +63,6 @@ function startPartyRouletteLoop(partyId) {
         return;
       }
 
-      // Wspólne losowanie jednej liczby (indeks 0..36) dla całego Party
       party.spinning = true;
       const winningIndex = Math.floor(Math.random() * 37);
       party.members.forEach(m => {
@@ -70,7 +70,6 @@ function startPartyRouletteLoop(partyId) {
         io.to(m.id).emit('roulette:spin_result', { winningIndex });
       });
 
-      // Po 10 sekundach (koniec kręcenia koła) zaczynamy nową rundę 15s
       setTimeout(() => {
         const activeP = parties.get(partyId);
         if (!activeP) return;
@@ -100,11 +99,152 @@ function leaveCurrentParty(socketId) {
   }
 }
 
+// ==========================================
+// GLOBALNY SILNIK CRASH MULTIPLAYER
+// ==========================================
+const crashState = {
+  phase: 'waiting', // 'waiting' | 'flying' | 'crashed'
+  timeLeft: 6,
+  mult: 1.0,
+  crashPoint: 2.0,
+  startTime: 0,
+  elapsed: 0,
+  history: [],
+  bets: new Map() // socketId -> { id, nick, bet, cashedOut, mult, win, partyId }
+};
+
+function generateCrashPoint() {
+  const r = Math.random();
+  if (r < 0.03) return 1.00;
+  const point = 0.97 / (1 - r);
+  return Math.min(100, Math.max(1.01, Math.floor(point * 100) / 100));
+}
+
+function getCrashPayload() {
+  return {
+    phase: crashState.phase,
+    timeLeft: Number(crashState.timeLeft.toFixed(1)),
+    mult: Number(crashState.mult.toFixed(2)),
+    elapsed: Number(crashState.elapsed.toFixed(2)),
+    history: crashState.history,
+    players: Array.from(crashState.bets.values())
+  };
+}
+
+setInterval(() => {
+  if (crashState.phase === 'waiting') {
+    crashState.timeLeft -= 0.1;
+    if (crashState.timeLeft <= 0) {
+      crashState.phase = 'flying';
+      crashState.mult = 1.0;
+      crashState.elapsed = 0;
+      crashState.crashPoint = generateCrashPoint();
+      crashState.startTime = Date.now();
+    }
+    io.emit('crash:state', getCrashPayload());
+  } else if (crashState.phase === 'flying') {
+    crashState.elapsed = (Date.now() - crashState.startTime) / 1000;
+    crashState.mult = Math.pow(Math.E, 0.125 * crashState.elapsed);
+
+    if (crashState.mult >= crashState.crashPoint) {
+      crashState.mult = crashState.crashPoint;
+      crashState.phase = 'crashed';
+      crashState.timeLeft = 4;
+      crashState.history.unshift(Number(crashState.crashPoint.toFixed(2)));
+      if (crashState.history.length > 10) crashState.history.pop();
+    }
+    io.emit('crash:state', getCrashPayload());
+  } else if (crashState.phase === 'crashed') {
+    crashState.timeLeft -= 0.1;
+    if (crashState.timeLeft <= 0) {
+      crashState.phase = 'waiting';
+      crashState.timeLeft = 6;
+      crashState.mult = 1.0;
+      crashState.elapsed = 0;
+      crashState.bets.clear();
+    }
+    io.emit('crash:state', getCrashPayload());
+  }
+}, 100);
+
+// ==========================================
+// OBSŁUGA POŁĄCZEŃ SOCKET.IO
+// ==========================================
 io.on('connection', (socket) => {
-  socket.on('register', (nick) => {
-    users.set(socket.id, { nick: nick || 'Gracz', partyId: null });
+  socket.on('register', (data) => {
+    const nick = typeof data === 'string' ? data : (data.nick || 'Gracz');
+    const balance = typeof data === 'object' ? (data.balance || 1000) : 1000;
+    const biggestWin = typeof data === 'object' ? (data.biggestWin || 0) : 0;
+    users.set(socket.id, { nick, partyId: null, balance, biggestWin });
+    socket.emit('chat:history', chatHistory);
+    socket.emit('crash:state', getCrashPayload());
+    broadcastLeaderboard();
   });
 
+  socket.on('user:sync_stats', ({ nick, balance, biggestWin }) => {
+    const u = users.get(socket.id);
+    if (!u) return;
+    if (nick) u.nick = nick;
+    if (typeof balance === 'number') u.balance = balance;
+    if (typeof biggestWin === 'number') u.biggestWin = biggestWin;
+    broadcastLeaderboard();
+  });
+
+  // Czat i szybkie reakcje
+  socket.on('chat:send', (text) => {
+    const u = users.get(socket.id);
+    const clean = String(text || '').trim().slice(0, 140);
+    if (!u || !clean) return;
+    const now = new Date();
+    const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    const msg = { nick: u.nick, text: clean, time };
+    chatHistory.push(msg);
+    if (chatHistory.length > 30) chatHistory.shift();
+    io.emit('chat:message', msg);
+  });
+
+  socket.on('reaction:send', (emoji) => {
+    const u = users.get(socket.id);
+    if (!u || !emoji) return;
+    io.emit('reaction:show', { nick: u.nick, emoji: String(emoji).slice(0, 4) });
+  });
+
+  // Crash Multiplayer: zakład i wypłata
+  socket.on('crash:bet', ({ bet }) => {
+    const u = users.get(socket.id);
+    if (!u || crashState.phase !== 'waiting' || crashState.bets.has(socket.id)) return;
+    const amount = Math.max(1, Math.floor(Number(bet) || 0));
+    crashState.bets.set(socket.id, {
+      id: socket.id,
+      nick: u.nick,
+      bet: amount,
+      cashedOut: false,
+      mult: 0,
+      win: 0,
+      partyId: u.partyId || null
+    });
+    io.emit('crash:state', getCrashPayload());
+  });
+
+  socket.on('crash:cashout', () => {
+    const entry = crashState.bets.get(socket.id);
+    if (!entry || entry.cashedOut || crashState.phase !== 'flying') return;
+    entry.cashedOut = true;
+    entry.mult = Number(crashState.mult.toFixed(2));
+    entry.win = Math.round(entry.bet * entry.mult);
+
+    socket.emit('crash:payout', { win: entry.win, bet: entry.bet, mult: entry.mult });
+    io.emit('crash:player_cashed_out', {
+      id: entry.id,
+      nick: entry.nick,
+      win: entry.win,
+      mult: entry.mult,
+      partyId: entry.partyId
+    });
+    io.emit('crash:state', getCrashPayload());
+  });
+
+  // Party i Ruletka
   socket.on('party:invite', (targetNick) => {
     const sender = users.get(socket.id);
     if (!sender) return;
@@ -113,7 +253,6 @@ io.on('connection', (socket) => {
       socket.emit('party:error', `Nie znaleziono gracza "${targetNick}" online.`);
       return;
     }
-
     if (!sender.partyId) {
       const pid = 'party_' + socket.id;
       const party = {
@@ -126,16 +265,9 @@ io.on('connection', (socket) => {
       sender.partyId = pid;
       broadcastParty(pid);
     }
-
     const party = parties.get(sender.partyId);
-    if (party.leaderId !== socket.id) {
-      socket.emit('party:error', 'Tylko lider Party może zapraszać graczy.');
-      return;
-    }
-    if (party.members.length >= 3) {
-      socket.emit('party:error', 'Party jest pełne (max 3 osoby).');
-      return;
-    }
+    if (party.leaderId !== socket.id) return socket.emit('party:error', 'Tylko lider Party może zapraszać graczy.');
+    if (party.members.length >= 3) return socket.emit('party:error', 'Party jest pełne (max 3 osoby).');
 
     io.to(targetId).emit('party:incoming_invite', { partyId: party.id, fromNick: sender.nick });
     socket.emit('party:info', `Wysłano zaproszenie do ${targetNick}.`);
@@ -145,15 +277,8 @@ io.on('connection', (socket) => {
     const user = users.get(socket.id);
     const party = parties.get(partyId);
     if (!user || !party) return;
-
-    if (!accept) {
-      io.to(party.leaderId).emit('party:info', `${user.nick} odrzucił(a) zaproszenie.`);
-      return;
-    }
-    if (party.members.length >= 3) {
-      socket.emit('party:error', 'To Party jest już pełne.');
-      return;
-    }
+    if (!accept) return io.to(party.leaderId).emit('party:info', `${user.nick} odrzucił(a) zaproszenie.`);
+    if (party.members.length >= 3) return socket.emit('party:error', 'To Party jest już pełne.');
 
     leaveCurrentParty(socket.id);
     const usedColors = party.members.map(m => m.color);
@@ -178,10 +303,7 @@ io.on('connection', (socket) => {
     if (!user || !user.partyId) return;
     const party = parties.get(user.partyId);
     if (!party || party.leaderId !== socket.id) return;
-    if (!party.members.every(m => m.ready)) {
-      socket.emit('party:error', 'Wszyscy gracze muszą kliknąć GOTOWY!');
-      return;
-    }
+    if (!party.members.every(m => m.ready)) return socket.emit('party:error', 'Wszyscy gracze muszą kliknąć GOTOWY!');
     party.inGame = true;
     party.members.forEach(m => { m.bets = {}; });
     broadcastParty(party.id);
@@ -204,9 +326,107 @@ io.on('connection', (socket) => {
     socket.emit('party:update', null);
   });
 
+  // ==========================================
+  // POJEDYNKI 1v1 (COINFLIP, RPS, KÓŁKO I KRZYŻYK)
+  // ==========================================
+  if (!global.pvpMatches) global.pvpMatches = new Map();
+
+  socket.on('pvp:challenge', ({ targetNick, game, bet }) => {
+    const sender = users.get(socket.id);
+    if (!sender) return;
+    const targetId = findSocketByNick(targetNick);
+    if (!targetId || targetId === socket.id) {
+      return socket.emit('pvp:error', `Nie znaleziono gracza "${targetNick}" online.`);
+    }
+    const stake = Math.max(5, Math.floor(Number(bet) || 25));
+    const matchId = 'pvp_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+    global.pvpMatches.set(matchId, {
+      id: matchId,
+      game,
+      bet: stake,
+      p1: { id: socket.id, nick: sender.nick },
+      p2: { id: targetId, nick: users.get(targetId).nick },
+      accepted: false,
+      rpsMoves: {},
+      tttBoard: Array(9).fill(null),
+      tttTurn: socket.id
+    });
+    io.to(targetId).emit('pvp:incoming', { matchId, fromNick: sender.nick, game, bet: stake });
+    socket.emit('pvp:info', `Wysłano wyzwanie (${game}) do ${users.get(targetId).nick} o ${stake} $!`);
+  });
+
+  socket.on('pvp:respond', ({ matchId, accept }) => {
+    const m = global.pvpMatches.get(matchId);
+    if (!m || m.p2.id !== socket.id || m.accepted) return;
+    if (!accept) {
+      io.to(m.p1.id).emit('pvp:error', `${m.p2.nick} odrzucił(a) wyzwanie 1v1.`);
+      global.pvpMatches.delete(matchId);
+      return;
+    }
+    m.accepted = true;
+    if (m.game === 'coinflip') {
+      const winner = Math.random() < 0.5 ? m.p1 : m.p2;
+      const side = winner.id === m.p1.id ? 'ORZEŁ' : 'RESZKA';
+      const payload = { matchId, bet: m.bet, p1: m.p1, p2: m.p2, winnerId: winner.id, winnerNick: winner.nick, side };
+      io.to(m.p1.id).emit('pvp:coinflip_result', payload);
+      io.to(m.p2.id).emit('pvp:coinflip_result', payload);
+      global.pvpMatches.delete(matchId);
+    } else if (m.game === 'rps') {
+      const payload = { matchId, bet: m.bet, p1: m.p1, p2: m.p2 };
+      io.to(m.p1.id).emit('pvp:rps_start', payload);
+      io.to(m.p2.id).emit('pvp:rps_start', payload);
+    } else if (m.game === 'ttt') {
+      const payload = { matchId, bet: m.bet, p1: m.p1, p2: m.p2, board: m.tttBoard, turn: m.tttTurn };
+      io.to(m.p1.id).emit('pvp:ttt_start', payload);
+      io.to(m.p2.id).emit('pvp:ttt_start', payload);
+    }
+  });
+
+  socket.on('pvp:rps_move', ({ matchId, move }) => {
+    const m = global.pvpMatches.get(matchId);
+    if (!m || !m.accepted) return;
+    m.rpsMoves[socket.id] = move;
+    if (m.rpsMoves[m.p1.id] && m.rpsMoves[m.p2.id]) {
+      const m1 = m.rpsMoves[m.p1.id];
+      const m2 = m.rpsMoves[m.p2.id];
+      let winnerId = null;
+      if (m1 !== m2) {
+        const p1Wins = (m1 === 'rock' && m2 === 'scissors') || (m1 === 'paper' && m2 === 'rock') || (m1 === 'scissors' && m2 === 'paper');
+        winnerId = p1Wins ? m.p1.id : m.p2.id;
+      }
+      const res = { matchId, bet: m.bet, m1, m2, p1: m.p1, p2: m.p2, winnerId };
+      io.to(m.p1.id).emit('pvp:rps_result', res);
+      io.to(m.p2.id).emit('pvp:rps_result', res);
+      if (winnerId) global.pvpMatches.delete(matchId);
+      else m.rpsMoves = {}; // Remis -> dogrywka
+    }
+  });
+
+  socket.on('pvp:ttt_move', ({ matchId, idx }) => {
+    const m = global.pvpMatches.get(matchId);
+    if (!m || !m.accepted || m.tttTurn !== socket.id || m.tttBoard[idx]) return;
+    const mark = socket.id === m.p1.id ? 'X' : 'O';
+    m.tttBoard[idx] = mark;
+    const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    let winnerId = null;
+    for (const [a,b,c] of wins) {
+      if (m.tttBoard[a] && m.tttBoard[a] === m.tttBoard[b] && m.tttBoard[a] === m.tttBoard[c]) {
+        winnerId = m.tttBoard[a] === 'X' ? m.p1.id : m.p2.id;
+      }
+    }
+    const isDraw = !winnerId && m.tttBoard.every(x => x !== null);
+    m.tttTurn = socket.id === m.p1.id ? m.p2.id : m.p1.id;
+    const payload = { matchId, bet: m.bet, board: m.tttBoard, turn: m.tttTurn, winnerId, isDraw, p1: m.p1, p2: m.p2 };
+    io.to(m.p1.id).emit('pvp:ttt_update', payload);
+    io.to(m.p2.id).emit('pvp:ttt_update', payload);
+    if (winnerId || isDraw) global.pvpMatches.delete(matchId);
+  });
+
+
   socket.on('disconnect', () => {
     leaveCurrentParty(socket.id);
     users.delete(socket.id);
+    broadcastLeaderboard();
   });
 });
 

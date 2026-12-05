@@ -1439,10 +1439,462 @@
       #scratchView { grid-template-columns: 1fr; }
     }
 
+    /* === KASYNNOWY PASEK SCROLLOWANIA === */
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--felt-deep);
+      border-left: 1px solid rgba(212, 175, 55, 0.2);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #fce397 0%, #d4af37 50%, #8c6812 100%);
+      border-radius: 999px;
+      border: 2px solid var(--felt-deep);
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(180deg, #fff5cc 0%, #fce397 50%, #d4af37 100%);
+    }
+
+    /* Brak scrollbara podczas ekranu ładowania */
+    body.splash-loading {
+      overflow: hidden !important;
+    }
+
+    /* === CZAT I SZYBKIE REAKCJE === */
+    #veloraChatToggle {
+      position: fixed; bottom: 20px; left: 20px; z-index: 45000;
+      padding: 10px 18px; border-radius: 999px;
+      background: linear-gradient(180deg, #fce397, #d4af37);
+      color: #161002; border: 2px solid #fff5cc; font-weight: 900; font-size: 13px;
+      cursor: pointer; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
+      transition: transform 0.2s;
+    }
+    #veloraChatToggle:hover { transform: translateY(-2px) scale(1.04); }
+
+    #veloraChatWidget {
+      position: fixed; bottom: 70px; left: 20px; width: 320px; max-width: 90vw; z-index: 45000;
+      background: linear-gradient(165deg, rgba(12, 38, 24, 0.96), rgba(4, 15, 9, 0.98));
+      border: 2px solid var(--gold); border-radius: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .chat-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 14px; background: rgba(0, 0, 0, 0.45);
+      border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+      font-weight: 800; font-size: 13px; color: var(--gold-bright); letter-spacing: 1px;
+    }
+    .chat-messages {
+      height: 210px; overflow-y: auto; padding: 10px 12px;
+      display: flex; flex-direction: column; gap: 7px; font-size: 12.5px;
+    }
+    .chat-msg { background: rgba(255, 255, 255, 0.06); padding: 6px 9px; border-radius: 9px; line-height: 1.35; word-break: break-word; }
+    .chat-msg strong { color: var(--gold-bright); }
+    .chat-msg .chat-time { font-size: 10px; color: #9aa0a6; margin-right: 5px; }
+    .chat-reactions-bar {
+      display: flex; justify-content: space-around; padding: 6px 8px;
+      background: rgba(0, 0, 0, 0.35); border-top: 1px solid rgba(212, 175, 55, 0.25);
+    }
+    .react-btn {
+      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 8px; font-size: 17px; padding: 4px 8px; cursor: pointer; transition: transform 0.15s;
+    }
+    .react-btn:hover { transform: scale(1.2); background: rgba(212, 175, 55, 0.25); }
+    .chat-input-row { display: flex; gap: 6px; padding: 8px; background: rgba(0, 0, 0, 0.5); }
+    .chat-input-row input { flex: 1; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(212, 175, 55, 0.45); background: rgba(0,0,0,0.6); color: #fff; font-size: 12.5px; outline: none; }
+
+    /* Latające reakcje na ekranie */
+    .floating-reaction {
+      position: fixed; bottom: 90px; z-index: 98000; pointer-events: none;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      animation: floatReactUp 2.6s ease-out forwards;
+    }
+    .floating-reaction .fr-emoji { font-size: 38px; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.8)); }
+    .floating-reaction .fr-nick {
+      background: rgba(0, 0, 0, 0.78); border: 1px solid var(--gold); color: var(--gold-bright);
+      padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
+    }
+    @keyframes floatReactUp {
+      0%   { opacity: 0; transform: translateY(20px) scale(0.6); }
+      15%  { opacity: 1; transform: translateY(0px) scale(1.1); }
+      100% { opacity: 0; transform: translateY(-220px) scale(1); }
+    }
+
+    /* === RANKING GRACZY === */
+    .lb-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 9px 14px; border-radius: 11px; background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(212, 175, 55, 0.3); font-size: 13.5px;
+    }
+    .lb-row.top1 { border-color: #fce397; background: rgba(212, 175, 55, 0.18); }
+
+    /* === CRASH MULTIPLAYER: LISTA GRACZY I POWIADOMIENIA WYPŁAT === */
+    .crash-mp-feed {
+      min-height: 36px; padding: 8px 14px; border-radius: 10px;
+      background: rgba(0, 0, 0, 0.55); border: 1px solid rgba(76, 255, 136, 0.4);
+      color: #4cff88; font-size: 13px; font-weight: 800; text-align: center;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .crash-players-list {
+      display: flex; flex-direction: column; gap: 6px; max-height: 155px; overflow-y: auto;
+      padding-top: 6px; border-top: 1px solid rgba(212, 175, 55, 0.25);
+    }
+    .crash-player-row {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; padding: 5px 9px; border-radius: 8px; background: rgba(0, 0, 0, 0.4);
+    }
+    .crash-player-row.cashed { background: rgba(27, 138, 75, 0.3); border: 1px solid rgba(76, 255, 136, 0.45); }
+
+    /* === NOWA GRA: MINES (KASYNNOWY SAPER 5x5) === */
+    #minesView {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 28px;
+      padding: 20px 32px;
+      align-items: center;
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .mines-sidebar {
+      background: linear-gradient(180deg, rgba(16, 8, 4, 0.88), rgba(5, 22, 13, 0.94));
+      border: 2px solid rgba(212, 175, 55, 0.6);
+      border-radius: 20px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+    }
+
+    .mines-sidebar h3 {
+      margin: 0;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 22px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+      text-align: center;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+      padding-bottom: 10px;
+    }
+
+    .mines-stats-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .mines-stat-pill {
+      background: rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 10px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+    .mines-stat-pill span { display: block; font-size: 10.5px; text-transform: uppercase; color: #cbb98c; letter-spacing: 1px; }
+    .mines-stat-pill strong { font-size: 16px; color: var(--gold-bright); font-family: 'Consolas', monospace; }
+
+    .mines-board-wrap {
+      background: radial-gradient(circle at 50% 30%, rgba(22, 74, 46, 0.55), rgba(4, 16, 10, 0.94));
+      border: 4px solid #3f1c08;
+      outline: 3px solid var(--gold);
+      border-radius: 26px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 26px 60px rgba(0, 0, 0, 0.8), inset 0 0 45px rgba(0, 0, 0, 0.7);
+    }
+
+    .mines-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      width: 100%;
+      max-width: 440px;
+    }
+
+    .mine-tile {
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      border: 2px solid rgba(212, 175, 55, 0.4);
+      background: linear-gradient(155deg, #1d2a24 0%, #0d1512 100%);
+      box-shadow: 0 6px 0 #070c0a, 0 10px 18px rgba(0, 0, 0, 0.65), inset 0 1px 2px rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 34px;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease, background 0.2s ease;
+      position: relative;
+    }
+
+    .mine-tile:hover:not(.revealed):not(.locked) {
+      transform: translateY(-3px);
+      border-color: var(--gold-bright);
+      background: linear-gradient(155deg, #273b32 0%, #13211b 100%);
+      box-shadow: 0 9px 0 #070c0a, 0 0 18px rgba(212, 175, 55, 0.35);
+    }
+
+    .mine-tile:active:not(.revealed):not(.locked) {
+      transform: translateY(2px);
+      box-shadow: 0 3px 0 #070c0a;
+    }
+
+    .mine-tile.locked { cursor: default; opacity: 0.78; }
+
+    .mine-tile.diamond {
+      background: radial-gradient(circle at 50% 40%, rgba(76, 255, 136, 0.32), rgba(10, 42, 24, 0.95));
+      border-color: #4cff88;
+      box-shadow: 0 3px 0 #082916, 0 0 22px rgba(76, 255, 136, 0.45);
+      transform: translateY(2px);
+      animation: tilePop 0.28s cubic-bezier(0.2, 1.3, 0.4, 1);
+    }
+
+    .mine-tile.bomb {
+      background: radial-gradient(circle at 50% 40%, rgba(255, 68, 68, 0.45), rgba(62, 8, 8, 0.96));
+      border-color: #ff5252;
+      box-shadow: 0 3px 0 #2e0404, 0 0 26px rgba(255, 82, 82, 0.7);
+      transform: translateY(2px);
+      animation: bombShake 0.38s ease;
+    }
+
+    .mine-tile.dimmed { opacity: 0.42; transform: translateY(2px); }
+
+    @keyframes tilePop {
+      0% { transform: scale(0.75); }
+      60% { transform: scale(1.1); }
+      100% { transform: scale(1) translateY(2px); }
+    }
+
+    @keyframes bombShake {
+      0%, 100% { transform: translate(0, 2px); }
+      20% { transform: translate(-6px, 2px) rotate(-4deg); }
+      40% { transform: translate(6px, 2px) rotate(4deg); }
+      60% { transform: translate(-4px, 2px); }
+      80% { transform: translate(4px, 2px); }
+    }
+
+    @media (max-width: 1000px) {
+      #minesView { grid-template-columns: 1fr; }
+    }
+
+    /* === WIZUALNE ULEPSZENIE ZDRAPEK VIP === */
+    .scratch-ticket {
+      position: relative;
+      overflow: hidden;
+      border: 3px solid var(--gold-bright) !important;
+      box-shadow:
+        0 28px 65px rgba(0, 0, 0, 0.88),
+        0 0 0 4px rgba(20, 12, 4, 0.9),
+        0 0 30px rgba(212, 175, 55, 0.28),
+        inset 0 0 40px rgba(0, 0, 0, 0.5) !important;
+    }
+
+    /* Holograficzny połysk przesuwający się po losie */
+    .scratch-ticket::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 25%, rgba(255, 245, 200, 0.14) 45%, rgba(255, 255, 255, 0.24) 50%, rgba(255, 245, 200, 0.1) 55%, transparent 75%);
+      background-size: 250% 250%;
+      animation: holoShimmer 5.5s ease-in-out infinite;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    @keyframes holoShimmer {
+      0%   { background-position: 120% 0%; }
+      100% { background-position: -120% 0%; }
+    }
+
+    /* Perforowane ząbki losu po bokach */
+    .scratch-ticket::after {
+      content: "";
+      position: absolute;
+      inset: 14px -6px;
+      border-left: 10px dotted rgba(4, 18, 11, 0.95);
+      border-right: 10px dotted rgba(4, 18, 11, 0.95);
+      pointer-events: none;
+      z-index: 7;
+    }
+
+    .scratch-area-wrap {
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85), inset 0 6px 20px rgba(0, 0, 0, 0.95) !important;
+    }
+
+    .scratch-cell {
+      background: radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.1), rgba(0, 0, 0, 0.55)) !important;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.65);
+    }
+
+    .scratch-ticket-footer {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10.5px;
+      font-family: 'Consolas', monospace;
+      letter-spacing: 1px;
+      color: rgba(252, 227, 151, 0.72);
+      border-top: 1px dashed rgba(252, 227, 151, 0.35);
+      padding-top: 8px;
+      z-index: 2;
+    }
+
+    #scratchDustCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .scratch-coin-cursor {
+      position: fixed;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fff7d6 0%, #fce397 35%, #d4af37 75%, #8c6812 100%);
+      border: 2px solid #fff5cc;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 900;
+      color: #5c4004;
+      pointer-events: none;
+      z-index: 99000;
+      transform: translate(-50%, -50%) rotate(-15deg);
+      opacity: 0;
+      transition: opacity 0.12s ease;
+    }
+    .scratch-coin-cursor.visible { opacity: 1; }
+
+    /* === ZAKŁADKA 1v1 === */
+    #pvpContainer {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(280px, 340px));
+      gap: 22px;
+      max-width: 1080px;
+      width: 100%;
+      justify-content: center;
+    }
+    .pvp-card {
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.08) 0%, rgba(0, 0, 0, 0.62) 100%);
+      border: 2px solid rgba(212, 175, 55, 0.6);
+      border-radius: 20px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+    .pvp-card:hover { transform: translateY(-6px); border-color: var(--gold-bright); }
+    .pvp-card h3 { margin: 0; font-family: Georgia, serif; font-size: 20px; color: var(--gold-bright); text-align: center; }
+    .pvp-icon-big { font-size: 46px; text-align: center; margin: 4px 0; filter: drop-shadow(0 6px 12px rgba(0,0,0,0.7)); }
+
+    .ttt-board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 240px; margin: 6px auto; }
+    .ttt-cell {
+      height: 74px; border-radius: 12px; border: 2px solid rgba(212, 175, 55, 0.5);
+      background: rgba(0, 0, 0, 0.55); color: #fff; font-size: 34px; font-weight: 900;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .ttt-cell:hover:not(:disabled) { border-color: var(--gold-bright); background: rgba(212, 175, 55, 0.18); }
+    .rps-btns { display: flex; gap: 10px; justify-content: center; }
+    .rps-choice-btn {
+      flex: 1; padding: 14px 8px; border-radius: 14px; border: 2px solid rgba(212, 175, 55, 0.5);
+      background: rgba(0, 0, 0, 0.5); font-size: 30px; cursor: pointer; transition: transform 0.15s;
+    }
+    .rps-choice-btn:hover { transform: scale(1.08); border-color: var(--gold-bright); }
+
+    @media (max-width: 980px) { #pvpContainer { grid-template-columns: 1fr; } }
+
+    /* === NOWA GRA: CHICKEN ROAD === */
+    #chickenView {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 18px 26px 26px; gap: 16px; max-width: 1180px; width: 100%; margin: 0 auto;
+    }
+    .chicken-road-stage {
+      width: 100%; background: linear-gradient(180deg, #2b3244 0%, #1f2533 100%);
+      border: 3px solid var(--gold); border-radius: 22px; overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+      position: relative;
+    }
+    .chicken-lanes-viewport {
+      width: 100%; overflow-x: auto; padding: 28px 20px 24px;
+      display: flex; align-items: stretch; gap: 0; scroll-behavior: smooth;
+    }
+    .chicken-lane {
+      position: relative; min-width: 138px; height: 270px;
+      border-right: 3px dashed rgba(255, 255, 255, 0.18);
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      padding: 16px 8px 14px; flex-shrink: 0; transition: background 0.25s;
+    }
+    .chicken-lane.start-lane { background: rgba(0, 0, 0, 0.25); }
+    .chicken-lane.passed { background: rgba(76, 255, 136, 0.08); }
+    .chicken-lane.active-lane { background: linear-gradient(180deg, rgba(252, 227, 151, 0.16), rgba(212, 175, 55, 0.06)); }
+    .chicken-lane.burned { background: radial-gradient(circle at 50% 75%, rgba(255, 68, 68, 0.45), rgba(30, 8, 8, 0.7)); }
+
+    .lane-mult-badge {
+      width: 82px; height: 82px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #5c6685, #3a4259);
+      border: 4px solid #6b7699; color: #fff; font-weight: 900; font-size: 16px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.5);
+    }
+    .chicken-lane.passed .lane-mult-badge {
+      background: radial-gradient(circle at 35% 30%, #fff0a8, #d4af37);
+      border-color: #fce397; color: #161002;
+    }
+    .chicken-lane.active-lane .lane-mult-badge {
+      background: radial-gradient(circle at 35% 30%, #52e37d, #15803d);
+      border-color: #86efac; box-shadow: 0 0 22px rgba(76, 255, 136, 0.6);
+    }
+
+    .lane-grate {
+      width: 84px; height: 52px; border-radius: 42px 42px 6px 6px;
+      background: repeating-linear-gradient(90deg, #12151f 0px, #12151f 8px, #252b3d 8px, #252b3d 14px);
+      border: 3px solid #161a24; box-shadow: inset 0 6px 12px rgba(0, 0, 0, 0.9);
+      position: relative; display: flex; align-items: center; justify-content: center; font-size: 32px;
+    }
+
+    .chicken-avatar {
+      font-size: 54px; line-height: 1; z-index: 4;
+      filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.75));
+      animation: chickenHop 0.35s ease;
+    }
+    @keyframes chickenHop {
+      0% { transform: translateY(10px) scale(0.85); }
+      50% { transform: translateY(-22px) scale(1.1); }
+      100% { transform: translateY(0) scale(1); }
+    }
+
+    .chicken-controls-bar {
+      width: 100%; background: linear-gradient(180deg, rgba(16, 18, 26, 0.92), rgba(8, 10, 16, 0.96));
+      border: 2px solid rgba(212, 175, 55, 0.55); border-radius: 18px;
+      padding: 16px 22px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .chicken-go-btn {
+      background: linear-gradient(180deg, #4ade80, #16a34a) !important;
+      color: #052e16 !important; border-color: #bbf7d0 !important;
+      padding: 15px 38px !important; font-size: 18px !important;
+    }
+
 
   </style>
 </head>
-<body data-theme="emerald">
+<body data-theme="emerald" class="splash-loading">
+
 
   <!-- === EKRAN WCZYTYWANIA === -->
   <div id="royal-splash">
@@ -2425,6 +2877,9 @@
             splash.classList.add('fade-out');
             setTimeout(() => {
               splash.remove();
+splash.remove();
+document.body.classList.remove('splash-loading');
+
               // Jeśli brak nicku, pokaż okno pierwszego wejścia
               if (!playerProfile.nick) {
                 onboardingModal.classList.remove('view-hidden');
@@ -5786,6 +6241,8 @@
 
       function startPartyClient() {
         const socket = io(SERVER_URL);
+window.veloraSocket = socket;
+
         let activeParty = null;
 
         // Rejestracja nicku po połączeniu
@@ -5845,6 +6302,8 @@
         socket.on('party:update', (party) => {
           window.isInOnlineParty = Boolean(party && party.inGame);
           activeParty = party;
+window.veloraActiveParty = party;
+
           renderOnlinePartyModal();
           renderPartyChipsOnRoulette();
         });
@@ -6464,6 +6923,1233 @@
 
       applySelectedTierUI();
     })();
+
+    // ==========================================
+    // 21. CZAT, SZYBKIE REAKCJE, RANKING GRACZY I CRASH MULTIPLAYER
+    // ==========================================
+    (function initOnlineSocialAndCrashMP() {
+      // Czekamy chwilę aż sekcja 19 utworzy window.veloraSocket
+      const waitForSocket = setInterval(() => {
+        if (!window.veloraSocket) return;
+        clearInterval(waitForSocket);
+        mountOnlineFeatures(window.veloraSocket);
+      }, 250);
+
+      function mountOnlineFeatures(socket) {
+        // 1. Synchronizacja salda do Rankingu
+        function syncMyStats() {
+          socket.emit('user:sync_stats', {
+            nick: playerProfile.nick || 'Gracz',
+            balance: balance,
+            biggestWin: (playerProfile.stats && playerProfile.stats.biggestWin) || 0
+          });
+        }
+        socket.on('connect', () => {
+          socket.emit('register', {
+            nick: playerProfile.nick || 'Gracz',
+            balance: balance,
+            biggestWin: (playerProfile.stats && playerProfile.stats.biggestWin) || 0
+          });
+        });
+        const origSharedUI = window.updateSharedUI;
+        window.updateSharedUI = function() {
+          if (typeof origSharedUI === 'function') origSharedUI();
+          syncMyStats();
+        };
+        syncMyStats();
+
+        // 2. PRZYCISK I MODAL RANKINGU (TOP 10)
+        const topStats = document.querySelector('header .top-stats');
+        const lbBtn = document.createElement('button');
+        lbBtn.className = 'icon-btn';
+        lbBtn.textContent = '🏆 Ranking';
+        const openPartyBtnEl = document.getElementById('openPartyBtn');
+        if (topStats && openPartyBtnEl) topStats.insertBefore(lbBtn, openPartyBtnEl);
+
+        const lbModal = document.createElement('div');
+        lbModal.className = 'modal-overlay view-hidden';
+        lbModal.id = 'leaderboardModal';
+        lbModal.innerHTML = `
+          <div class="casino-modal">
+            <div class="modal-header">
+              <h3>🏆 Ranking Graczy Online</h3>
+              <button class="close-modal-btn" id="closeLbBtn">✕</button>
+            </div>
+            <div id="leaderboardList" style="display:flex; flex-direction:column; gap:8px;"></div>
+          </div>
+        `;
+        document.body.appendChild(lbModal);
+
+        const lbListEl = document.getElementById('leaderboardList');
+        lbBtn.addEventListener('click', () => { syncMyStats(); lbModal.classList.remove('view-hidden'); });
+        document.getElementById('closeLbBtn').addEventListener('click', () => lbModal.classList.add('view-hidden'));
+        lbModal.addEventListener('click', (e) => { if (e.target === lbModal) lbModal.classList.add('view-hidden'); });
+
+        socket.on('leaderboard:update', (list) => {
+          lbListEl.innerHTML = '';
+          if (!list || list.length === 0) {
+            lbListEl.innerHTML = '<div style="text-align:center; color:#cbb98c;">Brak graczy online.</div>';
+            return;
+          }
+          list.forEach((u, idx) => {
+            const medal = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `#${idx + 1}`));
+            const row = document.createElement('div');
+            row.className = 'lb-row' + (idx === 0 ? ' top1' : '');
+            row.innerHTML = `
+              <span><strong>${medal} ${u.nick}</strong></span>
+              <strong style="color:#4cff88;">${u.balance} $</strong>
+            `;
+            lbListEl.appendChild(row);
+          });
+        });
+
+        // 3. CZAT NA ŻYWO I SZYBKIE REAKCJE
+        const chatToggle = document.createElement('button');
+        chatToggle.id = 'veloraChatToggle';
+        chatToggle.textContent = '💬 Czat';
+        document.body.appendChild(chatToggle);
+
+        const chatWidget = document.createElement('div');
+        chatWidget.id = 'veloraChatWidget';
+        chatWidget.className = 'view-hidden';
+        chatWidget.innerHTML = `
+          <div class="chat-head">
+            <span>💬 Czat Kasyna</span>
+            <button class="close-modal-btn" id="closeChatBtn" style="width:24px;height:24px;font-size:12px;">✕</button>
+          </div>
+          <div class="chat-messages" id="chatMessagesBox"></div>
+          <div class="chat-reactions-bar">
+            <button class="react-btn" data-emoji="🔥">🔥</button>
+            <button class="react-btn" data-emoji="💸">💸</button>
+            <button class="react-btn" data-emoji="💀">💀</button>
+            <button class="react-btn" data-emoji="😂">😂</button>
+            <button class="react-btn" data-emoji="👑">👑</button>
+          </div>
+          <div class="chat-input-row">
+            <input type="text" id="chatInput" maxlength="140" placeholder="Napisz wiadomość..." />
+            <button class="action-btn spin-btn" id="chatSendBtn" style="padding:7px 12px; font-size:12px;">Wyślij</button>
+          </div>
+        `;
+        document.body.appendChild(chatWidget);
+
+        const chatMessagesBox = document.getElementById('chatMessagesBox');
+        const chatInput = document.getElementById('chatInput');
+
+        chatToggle.addEventListener('click', () => {
+          chatWidget.classList.toggle('view-hidden');
+          chatMessagesBox.scrollTop = chatMessagesBox.scrollHeight;
+        });
+        document.getElementById('closeChatBtn').addEventListener('click', () => chatWidget.classList.add('view-hidden'));
+
+        function appendChatMsg({ nick, text, time }) {
+          const div = document.createElement('div');
+          div.className = 'chat-msg';
+          div.innerHTML = `<span class="chat-time">${time || ''}</span><strong>${nick}:</strong> ${text.replace(/</g, '&lt;')}`;
+          chatMessagesBox.appendChild(div);
+          chatMessagesBox.scrollTop = chatMessagesBox.scrollHeight;
+        }
+
+        function sendChat() {
+          const val = chatInput.value.trim();
+          if (!val) return;
+          socket.emit('chat:send', val);
+          chatInput.value = '';
+        }
+        document.getElementById('chatSendBtn').addEventListener('click', sendChat);
+        chatInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendChat(); });
+
+        socket.on('chat:history', (msgs) => { chatMessagesBox.innerHTML = ''; (msgs || []).forEach(appendChatMsg); });
+        socket.on('chat:message', appendChatMsg);
+
+        chatWidget.querySelectorAll('.react-btn').forEach(btn => {
+          btn.addEventListener('click', () => socket.emit('reaction:send', btn.dataset.emoji));
+        });
+
+        socket.on('reaction:show', ({ nick, emoji }) => {
+          const el = document.createElement('div');
+          el.className = 'floating-reaction';
+          el.style.left = `${20 + Math.random() * 60}vw`;
+          el.innerHTML = `<span class="fr-emoji">${emoji}</span><span class="fr-nick">${nick}</span>`;
+          document.body.appendChild(el);
+          setTimeout(() => el.remove(), 2600);
+        });
+
+        // 4. CRASH MULTIPLAYER + POWIADOMIENIA WYPŁAT PARTY
+        const crashSidebar = document.querySelector('#crashView .crash-sidebar');
+        const crashStage = document.querySelector('#crashView .crash-stage');
+        const oldCrashBtn = document.getElementById('crashActionBtn');
+        const crashMultText = document.getElementById('crashMultText');
+        const crashSubLabel = document.getElementById('crashSubLabel');
+        const crashStatusEl = document.getElementById('crashStatus');
+        const crashHistoryEl = document.getElementById('crashHistory');
+        const crashCanvas = document.getElementById('crashCanvas');
+        if (!crashSidebar || !crashStage || !oldCrashBtn || !crashCanvas) return;
+
+        // Pasek powiadomień o wypłatach w Crashu
+        const mpFeed = document.createElement('div');
+        mpFeed.className = 'crash-mp-feed';
+        mpFeed.textContent = '🌐 Tryb Crash Multiplayer — wszyscy lecą tą samą rakietą!';
+        crashStage.appendChild(mpFeed);
+
+        // Lista graczy w bieżącym locie (w panelu bocznym)
+        const playersListEl = document.createElement('div');
+        playersListEl.className = 'crash-players-list';
+        crashSidebar.appendChild(playersListEl);
+
+        // Podmiana przycisku Start/Wypłać na wersję Multiplayer
+        const mpBtn = oldCrashBtn.cloneNode(true);
+        oldCrashBtn.parentNode.replaceChild(mpBtn, oldCrashBtn);
+
+        let selectedCrashBet = 25;
+        let myBetInRound = false;
+        let myCashedOut = false;
+        let currentPhase = 'waiting';
+        const cCtx = crashCanvas.getContext('2d');
+
+        document.querySelectorAll('#crashBetGrid .plinko-opt-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            selectedCrashBet = parseInt(btn.dataset.cbet, 10);
+          });
+        });
+
+        function drawMpCrash(mult, crashed, elapsedSec) {
+          const w = crashCanvas.width, h = crashCanvas.height;
+          cCtx.clearRect(0, 0, w, h);
+          cCtx.strokeStyle = 'rgba(252, 227, 151, 0.08)';
+          cCtx.lineWidth = 1;
+          for (let y = 50; y < h; y += 55) { cCtx.beginPath(); cCtx.moveTo(0, y); cCtx.lineTo(w, y); cCtx.stroke(); }
+          for (let x = 80; x < w; x += 95) { cCtx.beginPath(); cCtx.moveTo(x, 0); cCtx.lineTo(x, h); cCtx.stroke(); }
+
+          const px = Math.min(1, elapsedSec / 12);
+          const py = Math.min(1, Math.log(Math.max(1, mult)) / Math.log(12));
+          const sx = 42, sy = h - 38;
+          const ex = sx + px * (w - 110);
+          const ey = sy - py * (h - 95);
+
+          const grad = cCtx.createLinearGradient(0, ey, 0, sy);
+          grad.addColorStop(0, crashed ? 'rgba(255, 82, 82, 0.35)' : 'rgba(252, 227, 151, 0.3)');
+          grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          cCtx.beginPath(); cCtx.moveTo(sx, sy); cCtx.quadraticCurveTo(sx + (ex - sx) * 0.65, sy, ex, ey);
+          cCtx.lineTo(ex, sy); cCtx.closePath(); cCtx.fillStyle = grad; cCtx.fill();
+
+          cCtx.beginPath(); cCtx.moveTo(sx, sy); cCtx.quadraticCurveTo(sx + (ex - sx) * 0.65, sy, ex, ey);
+          cCtx.strokeStyle = crashed ? '#ff5252' : '#fce397'; cCtx.lineWidth = 4.5; cCtx.stroke();
+
+          cCtx.font = '32px Segoe UI'; cCtx.textAlign = 'center'; cCtx.textBaseline = 'middle';
+          cCtx.fillText(crashed ? '💥' : '🚀', ex + 4, ey - 8);
+        }
+
+        mpBtn.addEventListener('click', () => {
+          if (currentPhase === 'waiting' && !myBetInRound) {
+            if (balance < selectedCrashBet) {
+              crashStatusEl.textContent = 'Za mało środków na ten zakład!';
+              return;
+            }
+            balance -= selectedCrashBet;
+            myBetInRound = true;
+            myCashedOut = false;
+            if (typeof updateSharedUI === 'function') updateSharedUI();
+            if (typeof playSoftChipPlace === 'function') playSoftChipPlace(1.2);
+            socket.emit('crash:bet', { bet: selectedCrashBet });
+            crashStatusEl.textContent = `Postawiono ${selectedCrashBet} $ — czekamy na start!`;
+          } else if (currentPhase === 'flying' && myBetInRound && !myCashedOut) {
+            socket.emit('crash:cashout');
+          }
+        });
+
+        socket.on('crash:payout', ({ win, bet, mult }) => {
+          myCashedOut = true;
+          balance += win;
+          if (typeof recordGameStat === 'function') recordGameStat(bet, win);
+          if (typeof updateSharedUI === 'function') updateSharedUI();
+          if (typeof playWinSound === 'function') playWinSound(mult >= 3);
+          if (mult >= 3 && typeof launchConfetti === 'function') launchConfetti(80);
+          crashStatusEl.innerHTML = `✅ Wypłacono <strong style="color:#4cff88">+${win} $</strong> przy ${mult.toFixed(2)}x!`;
+        });
+
+        // Powiadomienie gdy gracz (szczególnie z Party!) wypłaci w Crashu
+        socket.on('crash:player_cashed_out', ({ id, nick, win, mult, partyId }) => {
+          const isPartyMate = window.veloraActiveParty && partyId && window.veloraActiveParty.id === partyId;
+          const prefix = isPartyMate ? '👥 [PARTY] ' : '🚀 ';
+          mpFeed.innerHTML = `${prefix}<strong>${nick}</strong> wypłacił <strong style="color:#fce397">+${win} $</strong> przy ${mult.toFixed(2)}x!`;
+
+          // Jeśli to znajomy z Party (i nie Ty), pokaż też toast w prawym górnym rogu
+          if (isPartyMate && id !== socket.id) {
+            const tc = document.getElementById('veloraToastContainer');
+            if (tc) {
+              const t = document.createElement('div');
+              t.className = 'velora-toast';
+              t.innerHTML = `<span style="font-size:20px;">🚀</span><span><strong>${nick} (Party)</strong> wypłacił +${win} $ przy ${mult.toFixed(2)}x!</span>`;
+              tc.appendChild(t);
+              setTimeout(() => { t.classList.add('fade-out'); setTimeout(() => t.remove(), 380); }, 4000);
+            }
+          }
+        });
+
+        socket.on('crash:state', (st) => {
+          const prevPhase = currentPhase;
+          currentPhase = st.phase;
+
+          if (st.phase === 'waiting' && prevPhase !== 'waiting') {
+            myBetInRound = false;
+            myCashedOut = false;
+            crashStatusEl.textContent = 'Postaw stawkę przed startem rakiety!';
+          }
+
+          if (st.phase === 'crashed' && prevPhase === 'flying' && myBetInRound && !myCashedOut) {
+            if (typeof recordGameStat === 'function') recordGameStat(selectedCrashBet, 0);
+            if (typeof playLoseSound === 'function') playLoseSound();
+            crashStatusEl.textContent = `💥 Wybuch przy ${st.mult.toFixed(2)}x!`;
+          }
+
+          // Historia lotów
+          crashHistoryEl.innerHTML = '<span style="font-size:12px; color:#cbb98c; text-transform:uppercase; letter-spacing:1.2px;">Ostatnie loty:</span>';
+          (st.history || []).forEach(val => {
+            const pill = document.createElement('span');
+            pill.className = `crash-hist-pill ${val >= 5 ? 'high' : (val >= 2 ? 'mid' : 'low')}`;
+            pill.textContent = `${val.toFixed(2)}x`;
+            crashHistoryEl.appendChild(pill);
+          });
+
+          // Lista graczy w locie
+          playersListEl.innerHTML = '<div style="font-size:11px; color:#cbb98c; text-transform:uppercase; font-weight:800;">Gracze w rundzie:</div>';
+          (st.players || []).forEach(p => {
+            const isPartyMate = window.veloraActiveParty && p.partyId && window.veloraActiveParty.id === p.partyId;
+            const row = document.createElement('div');
+            row.className = 'crash-player-row' + (p.cashedOut ? ' cashed' : '');
+            row.innerHTML = `
+              <span>${isPartyMate ? '👥 ' : ''}${p.nick} (${p.bet} $)</span>
+              <strong style="color:${p.cashedOut ? '#4cff88' : '#fce397'};">${p.cashedOut ? `+${p.win}$ (${p.mult}x)` : 'W locie...'}</strong>
+            `;
+            playersListEl.appendChild(row);
+          });
+
+          // Widok canvasa i przycisku
+          if (st.phase === 'waiting') {
+            drawMpCrash(1.0, false, 0);
+            crashMultText.className = 'crash-mult-text';
+            crashMultText.textContent = `${st.timeLeft.toFixed(1)}s`;
+            crashSubLabel.textContent = 'Odliczanie do startu...';
+            mpBtn.classList.remove('cashout-btn');
+            mpBtn.disabled = myBetInRound;
+            mpBtn.textContent = myBetInRound ? 'Zakład przyjęty ✔' : `Postaw (${selectedCrashBet} $)`;
+          } else if (st.phase === 'flying') {
+            drawMpCrash(st.mult, false, st.elapsed);
+            crashMultText.className = 'crash-mult-text' + (myCashedOut ? ' cashed' : '');
+            crashMultText.textContent = `${st.mult.toFixed(2)}x`;
+            crashSubLabel.textContent = myCashedOut ? 'Wypłacono!' : 'Rakieta w locie...';
+            if (myBetInRound && !myCashedOut) {
+              mpBtn.disabled = false;
+              mpBtn.classList.add('cashout-btn');
+              mpBtn.textContent = `Wypłać (${Math.round(selectedCrashBet * st.mult)} $)`;
+            } else {
+              mpBtn.disabled = true;
+              mpBtn.classList.remove('cashout-btn');
+              mpBtn.textContent = myCashedOut ? 'Wypłacono ✔' : 'Trwa lot...';
+            }
+          } else {
+            drawMpCrash(st.mult, true, st.elapsed);
+            crashMultText.className = 'crash-mult-text crashed';
+            crashMultText.textContent = `${st.mult.toFixed(2)}x`;
+            crashSubLabel.textContent = `💥 CRASH! Nowa runda za ${Math.ceil(st.timeLeft)}s`;
+            mpBtn.disabled = true;
+            mpBtn.classList.remove('cashout-btn');
+            mpBtn.textContent = 'Oczekiwanie...';
+          }
+        });
+      }
+    })();
+
+    // ==========================================
+    // 22. NOWA GRA: MINES (KASYNNOWY SAPER 5x5)
+    // ==========================================
+    (function initMinesGame() {
+      const gamesGrid = document.querySelector('#menuView .games-grid');
+      if (!gamesGrid) return;
+
+      // 1. Karta Mines w Menu Głównym
+      const card = document.createElement('div');
+      card.className = 'game-card';
+      card.id = 'openMinesBtn';
+      card.innerHTML = `
+        <span class="game-badge">💣 Nowość</span>
+        <div class="game-art-banner"><canvas id="minesMenuCanvas" width="240" height="158" style="width:240px;height:158px;display:block;"></canvas></div>
+        <div class="game-card-body">
+          <h3>Mines VIP</h3>
+          <p>Odkrywaj diamenty na planszy 5x5, omijaj bomby i wypłać mnożnik w dowolnym momencie!</p>
+          <div class="play-pill">Zagraj</div>
+        </div>
+      `;
+      gamesGrid.appendChild(card);
+
+      // Animacja karty Mines w Menu
+      const mc = document.getElementById('minesMenuCanvas').getContext('2d');
+      let mTick = 0;
+      const demoReveal = [0, 4, 7, 11, 14, 2];
+      function animMinesMenuCard() {
+        requestAnimationFrame(animMinesMenuCard);
+        if (typeof currentView !== 'undefined' && currentView !== 'menu') return;
+        mc.clearRect(0, 0, 240, 158);
+        mTick = (mTick + 0.015) % 8;
+        const step = Math.floor(mTick);
+
+        const size = 28, gap = 6;
+        const startX = 120 - (4 * size + 3 * gap) / 2;
+        const startY = 16;
+
+        for (let r = 0; r < 4; r++) {
+          for (let c = 0; c < 4; c++) {
+            const idx = r * 4 + c;
+            const x = startX + c * (size + gap);
+            const y = startY + r * (size + gap);
+            const revOrder = demoReveal.indexOf(idx);
+            const isRev = revOrder !== -1 && revOrder < step;
+            const isBomb = revOrder === 5 && step >= 6;
+
+            mc.fillStyle = isBomb ? '#b71c1c' : (isRev ? '#1b8a4b' : '#18241e');
+            mc.strokeStyle = isBomb ? '#ff5252' : (isRev ? '#4cff88' : '#d4af37');
+            mc.lineWidth = 1.6;
+            mc.beginPath(); mc.roundRect(x, y, size, size, 6); mc.fill(); mc.stroke();
+
+            if (isBomb) {
+              mc.font = '16px Segoe UI'; mc.textAlign = 'center'; mc.textBaseline = 'middle';
+              mc.fillText('💣', x + size / 2, y + size / 2 + 1);
+            } else if (isRev) {
+              mc.font = '15px Segoe UI'; mc.textAlign = 'center'; mc.textBaseline = 'middle';
+              mc.fillText('💎', x + size / 2, y + size / 2 + 1);
+            }
+          }
+        }
+      }
+      animMinesMenuCard();
+
+      // 2. Widok gry Mines
+      const minesSection = document.createElement('section');
+      minesSection.id = 'minesView';
+      minesSection.className = 'view-hidden';
+      minesSection.innerHTML = `
+        <aside class="mines-sidebar">
+          <h3>💣 Mines VIP</h3>
+
+          <div class="control-group">
+            <label>Liczba bomb (Ryzyko)</label>
+            <div class="bet-grid" id="minesCountGrid" style="grid-template-columns: repeat(5, 1fr);">
+              <button class="plinko-opt-btn" data-mines="1">1</button>
+              <button class="plinko-opt-btn active" data-mines="3">3</button>
+              <button class="plinko-opt-btn" data-mines="5">5</button>
+              <button class="plinko-opt-btn" data-mines="10">10</button>
+              <button class="plinko-opt-btn" data-mines="15">15</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label>Stawka na rundę</label>
+            <div class="bet-grid" id="minesBetGrid">
+              <button class="plinko-opt-btn" data-mbet="5">5 $</button>
+              <button class="plinko-opt-btn active" data-mbet="25">25 $</button>
+              <button class="plinko-opt-btn" data-mbet="50">50 $</button>
+              <button class="plinko-opt-btn" data-mbet="100">100 $</button>
+              <button class="plinko-opt-btn" data-mbet="250">250 $</button>
+              <button class="plinko-opt-btn" data-mbet="500">500 $</button>
+            </div>
+          </div>
+
+          <div class="mines-stats-row">
+            <div class="mines-stat-pill"><span>Mnożnik</span><strong id="minesMultVal">1.00x</strong></div>
+            <div class="mines-stat-pill"><span>Następny</span><strong id="minesNextMultVal">1.10x</strong></div>
+          </div>
+
+          <button class="action-btn spin-btn" id="minesActionBtn" style="width:100%; padding:15px;">Start Gry (25 $)</button>
+          <div class="plinko-last-win" id="minesStatus">Wybierz liczbę bomb, stawkę i kliknij START!</div>
+        </aside>
+
+        <div class="mines-board-wrap">
+          <div class="mines-grid" id="minesGrid"></div>
+        </div>
+      `;
+      document.body.appendChild(minesSection);
+      if (typeof views !== 'undefined') views.mines = minesSection;
+
+      card.addEventListener('click', () => {
+        if (typeof switchView === 'function') {
+          switchView('mines');
+          const brand = document.getElementById('headerBrand');
+          if (brand) brand.textContent = '♦ Mines VIP';
+        }
+      });
+
+      // 3. Logika gry Mines
+      const gridEl = document.getElementById('minesGrid');
+      const actionBtn = document.getElementById('minesActionBtn');
+      const statusEl = document.getElementById('minesStatus');
+      const multValEl = document.getElementById('minesMultVal');
+      const nextMultValEl = document.getElementById('minesNextMultVal');
+
+      let minesBet = 25;
+      let minesCount = 3;
+      let gameActive = false;
+      let bombSet = new Set();
+      let revealedCount = 0;
+      let currentMult = 1.0;
+
+      function calcMinesMultiplier(mines, revealed) {
+        if (revealed <= 0) return 1.0;
+        let prob = 1;
+        for (let i = 0; i < revealed; i++) {
+          prob *= (25 - mines - i) / (25 - i);
+        }
+        return Math.max(1.01, Number((0.97 / prob).toFixed(2)));
+      }
+
+      function updateMultDisplay() {
+        multValEl.textContent = `${currentMult.toFixed(2)}x`;
+        const maxSafe = 25 - minesCount;
+        if (revealedCount < maxSafe) {
+          nextMultValEl.textContent = `${calcMinesMultiplier(minesCount, revealedCount + 1).toFixed(2)}x`;
+        } else {
+          nextMultValEl.textContent = 'MAX';
+        }
+      }
+
+      function buildBoard(locked = true) {
+        gridEl.innerHTML = '';
+        for (let i = 0; i < 25; i++) {
+          const tile = document.createElement('button');
+          tile.className = 'mine-tile' + (locked ? ' locked' : '');
+          tile.dataset.idx = String(i);
+          tile.addEventListener('click', () => handleTileClick(i, tile));
+          gridEl.appendChild(tile);
+        }
+      }
+
+      function revealAllTiles(hitIndex = -1) {
+        gridEl.querySelectorAll('.mine-tile').forEach(tile => {
+          const idx = parseInt(tile.dataset.idx, 10);
+          tile.classList.add('locked');
+          if (tile.classList.contains('revealed')) return;
+          tile.classList.add('revealed', 'dimmed');
+          if (bombSet.has(idx)) {
+            tile.textContent = '💣';
+            if (idx === hitIndex) tile.classList.remove('dimmed');
+          } else {
+            tile.textContent = '💎';
+          }
+        });
+      }
+
+      function handleTileClick(idx, tile) {
+        if (!gameActive || tile.classList.contains('revealed')) return;
+        tile.classList.add('revealed');
+
+        if (bombSet.has(idx)) {
+          // Trafiono bombę
+          tile.classList.add('bomb');
+          tile.textContent = '💥';
+          gameActive = false;
+          revealAllTiles(idx);
+          if (typeof playLoseSound === 'function') playLoseSound();
+          if (typeof recordGameStat === 'function') recordGameStat(minesBet, 0);
+          statusEl.innerHTML = `<strong style="color:#ff6b6b">💥 BOOM! Trafiłeś bombę — strata ${minesBet} $.</strong>`;
+          actionBtn.classList.remove('cashout-btn');
+          actionBtn.textContent = `Start Gry (${minesBet} $)`;
+          document.getElementById('backToMenuBtn').disabled = false;
+          if (typeof updateSharedUI === 'function') updateSharedUI();
+          return;
+        }
+
+        // Trafiono diament
+        revealedCount++;
+        currentMult = calcMinesMultiplier(minesCount, revealedCount);
+        tile.classList.add('diamond');
+        tile.textContent = '💎';
+        if (typeof playSoftChipPlace === 'function') playSoftChipPlace(1.05 + revealedCount * 0.04);
+
+        const currentWin = Math.round(minesBet * currentMult);
+        updateMultDisplay();
+        actionBtn.classList.add('cashout-btn');
+        actionBtn.disabled = false;
+        actionBtn.textContent = `Wypłać (${currentWin} $)`;
+        statusEl.innerHTML = `💎 Odkryto ${revealedCount} diamentów! Mnożnik: <strong style="color:#4cff88">${currentMult.toFixed(2)}x</strong>`;
+
+        // Jeśli odkryto wszystkie bezpieczne pola -> automatyczna wypłata
+        if (revealedCount >= 25 - minesCount) {
+          cashOutMines();
+        }
+      }
+
+      function cashOutMines() {
+        if (!gameActive || revealedCount === 0) return;
+        gameActive = false;
+        const winAmount = Math.round(minesBet * currentMult);
+        balance += winAmount;
+        revealAllTiles();
+        if (typeof recordGameStat === 'function') recordGameStat(minesBet, winAmount);
+        if (typeof updateSharedUI === 'function') updateSharedUI();
+        if (typeof playWinSound === 'function') playWinSound(currentMult >= 3);
+        if (currentMult >= 2.5 && typeof launchConfetti === 'function') launchConfetti(85);
+
+        statusEl.innerHTML = `🎉 WYPŁACONO <strong style="color:#4cff88">+${winAmount} $</strong> (${currentMult.toFixed(2)}x)!`;
+        actionBtn.classList.remove('cashout-btn');
+        actionBtn.textContent = `Start Gry (${minesBet} $)`;
+        document.getElementById('backToMenuBtn').disabled = false;
+      }
+
+      function startMinesRound() {
+        if (balance < minesBet) {
+          statusEl.textContent = 'Za mało środków! Zmniejsz stawkę lub zarób w zakładce Zarabiaj.';
+          if (typeof playLoseSound === 'function') playLoseSound();
+          return;
+        }
+        balance -= minesBet;
+        gameActive = true;
+        revealedCount = 0;
+        currentMult = 1.0;
+
+        // Losowanie unikalnych pozycji bomb
+        bombSet = new Set();
+        while (bombSet.size < minesCount) {
+          bombSet.add(Math.floor(Math.random() * 25));
+        }
+
+        buildBoard(false);
+        updateMultDisplay();
+        actionBtn.disabled = true;
+        actionBtn.textContent = 'Odkryj min. 1 pole...';
+        statusEl.textContent = 'Klikaj pola — szukaj 💎 i unikaj 💣!';
+        document.getElementById('backToMenuBtn').disabled = true;
+        if (typeof playSoftChipPlace === 'function') playSoftChipPlace(1.2);
+        if (typeof updateSharedUI === 'function') updateSharedUI();
+      }
+
+      actionBtn.addEventListener('click', () => {
+        if (!gameActive) startMinesRound();
+        else cashOutMines();
+      });
+
+      document.querySelectorAll('#minesCountGrid .plinko-opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (gameActive) return;
+          document.querySelectorAll('#minesCountGrid .plinko-opt-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          minesCount = parseInt(btn.dataset.mines, 10);
+          updateMultDisplay();
+          if (typeof playSoftChipPlace === 'function') playSoftChipPlace(1.1);
+        });
+      });
+
+      document.querySelectorAll('#minesBetGrid .plinko-opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (gameActive) return;
+          document.querySelectorAll('#minesBetGrid .plinko-opt-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          minesBet = parseInt(btn.dataset.mbet, 10);
+          actionBtn.textContent = `Start Gry (${minesBet} $)`;
+          if (typeof playSoftChipPlace === 'function') playSoftChipPlace(1.05);
+        });
+      });
+
+      buildBoard(true);
+      updateMultDisplay();
+    })();
+
+    // ==========================================
+    // 23. WIZUALNE ULEPSZENIE ZDRAPEK (MONETA, PYŁ Z FOLII, NUMER SERYJNY)
+    // ==========================================
+    (function enhanceScratchVisuals() {
+      const ticketBox = document.getElementById('scratchTicketBox');
+      const areaWrap = document.querySelector('#scratchView .scratch-area-wrap');
+      const scratchCanvas = document.getElementById('scratchCanvas');
+      const buyBtn = document.getElementById('scratchBuyBtn');
+      if (!ticketBox || !areaWrap || !scratchCanvas) return;
+
+      // 1. Stopka losu z numerem seryjnym i pieczęcią VIP
+      const footer = document.createElement('div');
+      footer.className = 'scratch-ticket-footer';
+      footer.innerHTML = `
+        <span>SERIA: <strong id="scratchSerialNo">VLR-849201</strong></span>
+        <span>★ VELORA OFFICIAL TICKET ★</span>
+      `;
+      ticketBox.appendChild(footer);
+
+      const serialEl = document.getElementById('scratchSerialNo');
+      if (buyBtn) {
+        buyBtn.addEventListener('click', () => {
+          if (serialEl) serialEl.textContent = `VLR-${Math.floor(100000 + Math.random() * 900000)}`;
+        });
+      }
+
+      // 2. Złota moneta pod kursorem podczas zdrapywania
+      const coinCursor = document.createElement('div');
+      coinCursor.className = 'scratch-coin-cursor';
+      coinCursor.textContent = '$';
+      document.body.appendChild(coinCursor);
+
+      // 3. Canvas na sypiący się pył/wiórki z folii
+      const dustCanvas = document.createElement('canvas');
+      dustCanvas.id = 'scratchDustCanvas';
+      dustCanvas.width = 360;
+      dustCanvas.height = 270;
+      areaWrap.appendChild(dustCanvas);
+      const dCtx = dustCanvas.getContext('2d');
+      let dustParticles = [];
+      let dustLoopActive = false;
+      let pointerDown = false;
+
+      function spawnScratchDust(clientX, clientY) {
+        const rect = dustCanvas.getBoundingClientRect();
+        const x = (clientX - rect.left) * (dustCanvas.width / rect.width);
+        const y = (clientY - rect.top) * (dustCanvas.height / rect.height);
+        for (let i = 0; i < 4; i++) {
+          dustParticles.push({
+            x, y,
+            vx: (Math.random() - 0.5) * 4.5,
+            vy: (Math.random() - 0.8) * 3.5,
+            size: Math.random() * 3.5 + 1.5,
+            color: Math.random() < 0.5 ? '#fce397' : '#cfd8dc',
+            life: 1
+          });
+        }
+        if (!dustLoopActive) {
+          dustLoopActive = true;
+          requestAnimationFrame(animateDust);
+        }
+      }
+
+      function animateDust() {
+        dCtx.clearRect(0, 0, dustCanvas.width, dustCanvas.height);
+        for (let i = dustParticles.length - 1; i >= 0; i--) {
+          const p = dustParticles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.22;
+          p.life -= 0.04;
+          if (p.life <= 0) { dustParticles.splice(i, 1); continue; }
+          dCtx.globalAlpha = p.life;
+          dCtx.fillStyle = p.color;
+          dCtx.fillRect(p.x, p.y, p.size, p.size);
+        }
+        dCtx.globalAlpha = 1;
+        if (dustParticles.length > 0) requestAnimationFrame(animateDust);
+        else dustLoopActive = false;
+      }
+
+      scratchCanvas.addEventListener('pointerenter', () => {
+        if (scratchCanvas.style.opacity !== '0') {
+          scratchCanvas.style.cursor = 'none';
+          coinCursor.classList.add('visible');
+        }
+      });
+      scratchCanvas.addEventListener('pointerleave', () => {
+        pointerDown = false;
+        coinCursor.classList.remove('visible');
+      });
+      scratchCanvas.addEventListener('pointerdown', (e) => {
+        pointerDown = true;
+        coinCursor.style.left = `${e.clientX}px`;
+        coinCursor.style.top = `${e.clientY}px`;
+        spawnScratchDust(e.clientX, e.clientY);
+      });
+      scratchCanvas.addEventListener('pointermove', (e) => {
+        coinCursor.style.left = `${e.clientX}px`;
+        coinCursor.style.top = `${e.clientY}px`;
+        if (pointerDown && scratchCanvas.style.opacity !== '0') {
+          spawnScratchDust(e.clientX, e.clientY);
+        }
+      });
+      window.addEventListener('pointerup', () => { pointerDown = false; });
+    })();
+
+    // ==========================================
+    // 24. NOWA GRA: CHICKEN ROAD
+    // ==========================================
+    (function initChickenRoadGame() {
+      const gamesGrid = document.querySelector('#menuView .games-grid');
+      if (!gamesGrid) return;
+
+      const DIFFICULTIES = {
+        easy:     { label: 'Easy',     risk: 0.14, mults: [1.14, 1.32, 1.54, 1.80, 2.12, 2.52, 3.02, 3.65, 4.45, 5.50] },
+        medium:   { label: 'Medium',   risk: 0.24, mults: [1.28, 1.68, 2.22, 2.95, 3.95, 5.30, 7.20, 9.80, 13.5, 18.8] },
+        hard:     { label: 'Hard',     risk: 0.36, mults: [1.50, 2.35, 3.70, 5.85, 9.30, 14.8, 23.5, 37.5, 60.0, 96.0] },
+        hardcore: { label: 'Hardcore', risk: 0.50, mults: [1.92, 3.85, 7.70, 15.4, 30.8, 61.5, 123, 246, 492, 999] }
+      };
+
+      // Karta w Menu Głównym
+      const card = document.createElement('div');
+      card.className = 'game-card';
+      card.id = 'openChickenBtn';
+      card.innerHTML = `
+        <span class="game-badge">🐔 Hit</span>
+        <div class="game-art-banner"><canvas id="chickenMenuCanvas" width="240" height="158" style="width:240px;height:158px;display:block;"></canvas></div>
+        <div class="game-card-body">
+          <h3>Chicken Road</h3>
+          <p>Przeprowadź kurczaka przez kolejne pasy, zbieraj mnożniki i wypłać zanim buchnie ogień!</p>
+          <div class="play-pill">Zagraj</div>
+        </div>
+      `;
+      gamesGrid.appendChild(card);
+
+      // Animacja karty w Menu
+      const mc = document.getElementById('chickenMenuCanvas').getContext('2d');
+      let mStep = 0;
+      function animChickenCard() {
+        requestAnimationFrame(animChickenCard);
+        if (typeof currentView !== 'undefined' && currentView !== 'menu') return;
+        mc.clearRect(0, 0, 240, 158);
+        mStep = (mStep + 0.012) % 4;
+        mc.fillStyle = '#252b3d'; mc.fillRect(10, 14, 220, 130);
+        mc.strokeStyle = 'rgba(255,255,255,0.2)'; mc.setLineDash([6, 6]); mc.lineWidth = 2;
+        [70, 130, 190].forEach(x => { mc.beginPath(); mc.moveTo(x, 14); mc.lineTo(x, 144); mc.stroke(); });
+        mc.setLineDash([]);
+        const mults = ['1.5x', '2.2x', '3.7x'];
+        mults.forEach((m, i) => {
+          mc.beginPath(); mc.arc(40 + i * 60 + 30, 52, 20, 0, Math.PI * 2);
+          mc.fillStyle = i <= Math.floor(mStep) ? '#16a34a' : '#3a4259'; mc.fill();
+          mc.fillStyle = '#fff'; mc.font = 'bold 11px Segoe UI'; mc.textAlign = 'center'; mc.textBaseline = 'middle';
+          mc.fillText(m, 40 + i * 60 + 30, 52);
+        });
+        const cx = 40 + Math.min(3, mStep) * 60;
+        const cy = 112 - Math.abs(Math.sin(mStep * Math.PI)) * 18;
+        mc.font = '32px Segoe UI'; mc.fillText('🐔', cx, cy);
+      }
+      animChickenCard();
+
+      // Widok gry Chicken Road
+      const section = document.createElement('section');
+      section.id = 'chickenView';
+      section.className = 'view-hidden';
+      section.innerHTML = `
+        <div class="chicken-road-stage">
+          <div class="chicken-lanes-viewport" id="chickenViewport"></div>
+        </div>
+        <div class="chicken-controls-bar">
+          <div class="slot-bets" id="chickenBetRow">
+            <button class="slot-bet-btn" data-chbet="10">10 $</button>
+            <button class="slot-bet-btn active" data-chbet="25">25 $</button>
+            <button class="slot-bet-btn" data-chbet="50">50 $</button>
+            <button class="slot-bet-btn" data-chbet="100">100 $</button>
+            <button class="slot-bet-btn" data-chbet="250">250 $</button>
+            <button class="slot-bet-btn" data-chbet="500">500 $</button>
+          </div>
+          <div class="slot-bets" id="chickenDiffRow">
+            <button class="slot-bet-btn active" data-diff="easy">Easy</button>
+            <button class="slot-bet-btn" data-diff="medium">Medium</button>
+            <button class="slot-bet-btn" data-diff="hard">Hard</button>
+            <button class="slot-bet-btn" data-diff="hardcore">Hardcore</button>
+          </div>
+          <div class="actions-group">
+            <button class="action-btn spin-btn" id="chickenCashoutBtn" disabled>CASH OUT (0 $)</button>
+            <button class="action-btn spin-btn chicken-go-btn" id="chickenGoBtn">GO (25 $)</button>
+          </div>
+        </div>
+        <div class="plinko-last-win" id="chickenStatus">Wybierz poziom trudności, stawkę i kliknij GO!</div>
+      `;
+      document.body.appendChild(section);
+      if (typeof views !== 'undefined') views.chicken = section;
+
+      card.addEventListener('click', () => {
+        if (typeof switchView === 'function') {
+          switchView('chicken');
+          const brand = document.getElementById('headerBrand');
+          if (brand) brand.textContent = '♦ Chicken Road';
+          renderLanes();
+        }
+      });
+
+      const viewport = document.getElementById('chickenViewport');
+      const goBtn = document.getElementById('chickenGoBtn');
+      const cashBtn = document.getElementById('chickenCashoutBtn');
+      const statusEl = document.getElementById('chickenStatus');
+
+      let chBet = 25;
+      let chDiff = 'easy';
+      let chActive = false;
+      let chStep = -1; // -1 = start, 0..9 = pasy
+      let chBurnedAt = -1;
+
+      function renderLanes() {
+        const cfg = DIFFICULTIES[chDiff];
+        viewport.innerHTML = '';
+
+        // Pas startowy
+        const startLane = document.createElement('div');
+        startLane.className = 'chicken-lane start-lane';
+        startLane.innerHTML = `
+          <div style="font-size:12px; font-weight:800; color:#cbb98c;">START</div>
+          ${chStep === -1 ? '<div class="chicken-avatar">🐔</div>' : '<div></div>'}
+          <div style="font-size:11px; color:#9aa0a6;">Bezpiecznie</div>
+        `;
+        viewport.appendChild(startLane);
+
+        cfg.mults.forEach((m, idx) => {
+          const lane = document.createElement('div');
+          let cls = 'chicken-lane';
+          if (chBurnedAt === idx) cls += ' burned';
+          else if (idx < chStep) cls += ' passed';
+          else if (idx === chStep) cls += ' active-lane';
+          lane.className = cls;
+
+          const charHtml = chBurnedAt === idx
+            ? '<div class="chicken-avatar">🍗</div>'
+            : (chStep === idx ? '<div class="chicken-avatar">🐔</div>' : '<div></div>');
+
+          lane.innerHTML = `
+            <div class="lane-mult-badge">${idx < chStep ? '🪙' : m + 'x'}</div>
+            ${charHtml}
+            <div class="lane-grate">${chBurnedAt === idx ? '🔥' : ''}</div>
+          `;
+          viewport.appendChild(lane);
+        });
+
+        if (chStep >= 2) viewport.scrollLeft = (chStep - 1) * 138;
+        else viewport.scrollLeft = 0;
+      }
+
+      function updateChickenButtons() {
+        const cfg = DIFFICULTIES[chDiff];
+        if (!chActive) {
+          goBtn.textContent = `GO (${chBet} $)`;
+          goBtn.disabled = false;
+          cashBtn.textContent = 'CASH OUT (0 $)';
+          cashBtn.disabled = true;
+          document.getElementById('backToMenuBtn').disabled = false;
+        } else {
+          goBtn.textContent = 'GO ➡';
+          goBtn.disabled = false;
+          const mult = chStep >= 0 ? cfg.mults[chStep] : 1;
+          const payout = Math.round(chBet * mult);
+          cashBtn.textContent = `CASH OUT (${payout} $)`;
+          cashBtn.disabled = chStep < 0;
+          document.getElementById('backToMenuBtn').disabled = true;
+        }
+      }
+
+      goBtn.addEventListener('click', () => {
+        const cfg = DIFFICULTIES[chDiff];
+        if (!chActive) {
+          if (balance < chBet) { statusEl.textContent = 'Za mało środków!'; return; }
+          balance -= chBet;
+          chActive = true;
+          chStep = -1;
+          chBurnedAt = -1;
+          if (typeof updateSharedUI === 'function') updateSharedUI();
+        }
+
+        const nextStep = chStep + 1;
+        if (Math.random() < cfg.risk) {
+          // Ogień! Przegrana
+          chBurnedAt = nextStep;
+          chStep = nextStep;
+          chActive = false;
+          renderLanes();
+          updateChickenButtons();
+          statusEl.innerHTML = `<strong style="color:#ff6b6b">🔥 Kurczak się przypiekł na pasie ${nextStep + 1}! Strata ${chBet} $.</strong>`;
+          if (typeof recordGameStat === 'function') recordGameStat(chBet, 0);
+          if (typeof playLoseSound === 'function') playLoseSound();
+          return;
+        }
+
+        // Bezpieczny skok!
+        chStep = nextStep;
+        const mult = cfg.mults[chStep];
+        renderLanes();
+        if (typeof playSoftChipPlace === 'function') playSoftChipPlace(1.1 + chStep * 0.05);
+        statusEl.innerHTML = `🐔 Kurczak bezpieczny! Mnożnik: <strong style="color:#4cff88">${mult}x</strong> (${Math.round(chBet * mult)} $)`;
+
+        if (chStep >= cfg.mults.length - 1) {
+          cashOutChicken();
+        } else {
+          updateChickenButtons();
+        }
+      });
+
+      function cashOutChicken() {
+        if (!chActive || chStep < 0) return;
+        const cfg = DIFFICULTIES[chDiff];
+        const mult = cfg.mults[chStep];
+        const win = Math.round(chBet * mult);
+        chActive = false;
+        balance += win;
+        if (typeof recordGameStat === 'function') recordGameStat(chBet, win);
+        if (typeof updateSharedUI === 'function') updateSharedUI();
+        if (typeof playWinSound === 'function') playWinSound(mult >= 3);
+        if (mult >= 3 && typeof launchConfetti === 'function') launchConfetti(90);
+        statusEl.innerHTML = `🎉 WYPŁACONO <strong style="color:#4cff88">+${win} $</strong> (${mult}x)!`;
+        updateChickenButtons();
+      }
+      cashBtn.addEventListener('click', cashOutChicken);
+
+      document.querySelectorAll('#chickenBetRow .slot-bet-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (chActive) return;
+          document.querySelectorAll('#chickenBetRow .slot-bet-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          chBet = parseInt(btn.dataset.chbet, 10);
+          updateChickenButtons();
+        });
+      });
+
+      document.querySelectorAll('#chickenDiffRow .slot-bet-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (chActive) return;
+          document.querySelectorAll('#chickenDiffRow .slot-bet-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          chDiff = btn.dataset.diff;
+          chStep = -1; chBurnedAt = -1;
+          renderLanes();
+          updateChickenButtons();
+        });
+      });
+
+      renderLanes();
+      updateChickenButtons();
+    })();
+
+    // ==========================================
+    // 25. ZAKŁADKA 1v1 (COINFLIP, PAPIER KAMIEŃ NOŻYCE, KÓŁKO I KRZYŻYK)
+    // ==========================================
+    (function initPvpTabAndGames() {
+      const tabsBar = document.querySelector('.menu-tabs');
+      const gamesGrid = document.querySelector('#menuView .games-grid');
+      const earnContainer = document.getElementById('earnContainer');
+      const tabGamesBtn = document.getElementById('tabGamesBtn');
+      const tabEarnBtn = document.getElementById('tabEarnBtn');
+      if (!tabsBar || !gamesGrid || !earnContainer) return;
+
+      // 1. Dodaj przycisk zakładki "⚔️ 1v1" obok "Zarabiaj"
+      const tabPvpBtn = document.createElement('button');
+      tabPvpBtn.className = 'menu-tab-btn';
+      tabPvpBtn.id = 'tabPvpBtn';
+      tabPvpBtn.textContent = '⚔️ 1v1';
+      tabsBar.appendChild(tabPvpBtn);
+
+      // 2. Kontener zakładki 1v1 z 3 grami
+      const pvpContainer = document.createElement('div');
+      pvpContainer.id = 'pvpContainer';
+      pvpContainer.className = 'view-hidden';
+      pvpContainer.innerHTML = `
+        <div class="pvp-card">
+          <div class="pvp-icon-big">🪙</div>
+          <h3>Coinflip 1v1</h3>
+          <p style="margin:0; font-size:12.5px; color:#cbb98c; text-align:center;">Rzut monetą o podwójną pulę! 50% szans, zwycięzca bierze wszystko.</p>
+          <input type="text" class="text-input" id="pvpNickCoin" placeholder="Nick przeciwnika online..." />
+          <input type="number" class="text-input" id="pvpBetCoin" value="50" min="5" placeholder="Stawka ($)" />
+          <button class="action-btn spin-btn" data-pvp-send="coinflip">Wyzwij (Coinflip)</button>
+        </div>
+
+        <div class="pvp-card">
+          <div class="pvp-icon-big">✊✋✌️</div>
+          <h3>Papier Kamień Nożyce</h3>
+          <p style="margin:0; font-size:12.5px; color:#cbb98c; text-align:center;">Klasyczny pojedynek psychologiczny na żywo. Remis oznacza dogrywkę!</p>
+          <input type="text" class="text-input" id="pvpNickRps" placeholder="Nick przeciwnika online..." />
+          <input type="number" class="text-input" id="pvpBetRps" value="50" min="5" placeholder="Stawka ($)" />
+          <button class="action-btn spin-btn" data-pvp-send="rps">Wyzwij (PKN)</button>
+        </div>
+
+        <div class="pvp-card">
+          <div class="pvp-icon-big">❌⭕</div>
+          <h3>Kółko i Krzyżyk</h3>
+          <p style="margin:0; font-size:12.5px; color:#cbb98c; text-align:center;">Plansza 3x3 o kasę! Zwycięzca zgarnia 2x stawkę, remis zwraca zakład.</p>
+          <input type="text" class="text-input" id="pvpNickTtt" placeholder="Nick przeciwnika online..." />
+          <input type="number" class="text-input" id="pvpBetTtt" value="50" min="5" placeholder="Stawka ($)" />
+          <button class="action-btn spin-btn" data-pvp-send="ttt">Wyzwij (Kółko i Krzyżyk)</button>
+        </div>
+      `;
+      earnContainer.insertAdjacentElement('afterend', pvpContainer);
+
+      // Przełączanie zakładek
+      tabGamesBtn.addEventListener('click', () => { tabPvpBtn.classList.remove('active'); pvpContainer.classList.add('view-hidden'); });
+      tabEarnBtn.addEventListener('click', () => { tabPvpBtn.classList.remove('active'); pvpContainer.classList.add('view-hidden'); });
+      tabPvpBtn.addEventListener('click', () => {
+        tabGamesBtn.classList.remove('active');
+        tabEarnBtn.classList.remove('active');
+        tabPvpBtn.classList.add('active');
+        gamesGrid.classList.add('view-hidden');
+        earnContainer.classList.add('view-hidden');
+        pvpContainer.classList.remove('view-hidden');
+        if (typeof playSoftChipPlace === 'function') playSoftChipPlace(1.15);
+      });
+
+      // Modal areny 1v1 + Popup wyzwania
+      const pvpModal = document.createElement('div');
+      pvpModal.className = 'modal-overlay view-hidden';
+      pvpModal.id = 'pvpArenaModal';
+      pvpModal.innerHTML = `<div class="casino-modal" id="pvpArenaBox"></div>`;
+      document.body.appendChild(pvpModal);
+
+      const pvpPopup = document.createElement('div');
+      pvpPopup.id = 'pvpInvitePopup';
+      pvpPopup.className = 'view-hidden';
+      pvpPopup.style.cssText = 'position:fixed; bottom:90px; right:24px; width:320px; z-index:96500; background:linear-gradient(165deg,#2a1438,#0d0614); border:2px solid var(--gold-bright); border-radius:16px; padding:16px; box-shadow:0 18px 42px rgba(0,0,0,0.85); display:flex; flex-direction:column; gap:10px;';
+      document.body.appendChild(pvpPopup);
+
+      function showPvpToast(icon, text) {
+        const tc = document.getElementById('veloraToastContainer');
+        if (!tc) return;
+        const t = document.createElement('div');
+        t.className = 'velora-toast';
+        t.innerHTML = `<span style="font-size:20px;">${icon}</span><span>${text}</span>`;
+        tc.appendChild(t);
+        setTimeout(() => { t.classList.add('fade-out'); setTimeout(() => t.remove(), 380); }, 3800);
+      }
+
+      const waitSock = setInterval(() => {
+        if (!window.veloraSocket) return;
+        clearInterval(waitSock);
+        const socket = window.veloraSocket;
+        const arenaBox = document.getElementById('pvpArenaBox');
+
+        // Wysyłanie wyzwania
+        pvpContainer.querySelectorAll('[data-pvp-send]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const game = btn.dataset.pvpSend;
+            const nickId = game === 'coinflip' ? 'pvpNickCoin' : (game === 'rps' ? 'pvpNickRps' : 'pvpNickTtt');
+            const betId  = game === 'coinflip' ? 'pvpBetCoin'  : (game === 'rps' ? 'pvpBetRps'  : 'pvpBetTtt');
+            const targetNick = document.getElementById(nickId).value.trim();
+            const bet = parseInt(document.getElementById(betId).value, 10) || 25;
+            if (targetNick.length < 2) return showPvpToast('⚠', 'Wpisz nick przeciwnika!');
+            if (balance < bet) return showPvpToast('⚠', 'Masz za mało środków na tę stawkę!');
+            socket.emit('pvp:challenge', { targetNick, game, bet });
+          });
+        });
+
+        socket.on('pvp:error', (msg) => showPvpToast('⚠', msg));
+        socket.on('pvp:info', (msg) => showPvpToast('⚔️', msg));
+
+        // Przychodzące wyzwanie
+        socket.on('pvp:incoming', ({ matchId, fromNick, game, bet }) => {
+          const names = { coinflip: 'Coinflip', rps: 'Papier Kamień Nożyce', ttt: 'Kółko i Krzyżyk' };
+          pvpPopup.innerHTML = `
+            <div style="font-weight:900; color:#fce397; font-size:14px;">⚔️ Wyzwanie 1v1!</div>
+            <div style="font-size:13px; color:#fff;"><strong>${fromNick}</strong> wyzywa Cię w <strong>${names[game]}</strong> o <strong>${bet} $</strong>!</div>
+            <div style="display:flex; gap:8px;">
+              <button class="action-btn spin-btn" id="pvpAccBtn" style="flex:1; padding:8px;">Walcz! (${bet}$)</button>
+              <button class="action-btn" id="pvpDecBtn" style="flex:1; padding:8px;">Odrzuć</button>
+            </div>
+          `;
+          pvpPopup.classList.remove('view-hidden');
+          document.getElementById('pvpAccBtn').onclick = () => {
+            if (balance < bet) { showPvpToast('⚠', 'Za mało środków na przyjęcie wyzwania!'); return; }
+            socket.emit('pvp:respond', { matchId, accept: true });
+            pvpPopup.classList.add('view-hidden');
+          };
+          document.getElementById('pvpDecBtn').onclick = () => {
+            socket.emit('pvp:respond', { matchId, accept: false });
+            pvpPopup.classList.add('view-hidden');
+          };
+        });
+
+        // A. WYNIK COINFLIP
+        socket.on('pvp:coinflip_result', ({ bet, winnerId, winnerNick, side }) => {
+          const iWon = winnerId === socket.id;
+          balance += iWon ? bet : -bet;
+          if (typeof updateSharedUI === 'function') updateSharedUI();
+          arenaBox.innerHTML = `
+            <div class="modal-header"><h3>🪙 Coinflip 1v1</h3><button class="close-modal-btn" onclick="document.getElementById('pvpArenaModal').classList.add('view-hidden')">✕</button></div>
+            <div style="text-align:center; font-size:56px;">🪙</div>
+            <div style="text-align:center; font-size:18px; font-weight:800; color:#fce397;">Wypadło: ${side}!</div>
+            <div style="text-align:center; font-size:16px; color:${iWon ? '#4cff88' : '#ff6b6b'}; font-weight:800;">
+              ${iWon ? `🎉 WYGRAŁEŚ +${bet} $!` : `Przegrana (-${bet} $). Wygrał ${winnerNick}.`}
+            </div>
+          `;
+          pvpModal.classList.remove('view-hidden');
+          if (iWon) { if (typeof playWinSound === 'function') playWinSound(false); if (typeof launchConfetti === 'function') launchConfetti(70); }
+          else if (typeof playLoseSound === 'function') playLoseSound();
+        });
+
+        // B. PAPIER KAMIEŃ NOŻYCE
+        socket.on('pvp:rps_start', ({ matchId, bet, p1, p2 }) => {
+          balance -= bet;
+          if (typeof updateSharedUI === 'function') updateSharedUI();
+          function renderRps(msg = 'Wybierz swój ruch!') {
+            arenaBox.innerHTML = `
+              <div class="modal-header"><h3>✊✋✌️ PKN (Pula: ${bet * 2} $)</h3></div>
+              <div style="text-align:center; color:#fce397; font-weight:700;">${p1.nick} vs ${p2.nick}</div>
+              <div id="rpsStatusTxt" style="text-align:center; font-size:14px;">${msg}</div>
+              <div class="rps-btns">
+                <button class="rps-choice-btn" data-mv="rock">🪨</button>
+                <button class="rps-choice-btn" data-mv="paper">📄</button>
+                <button class="rps-choice-btn" data-mv="scissors">✂️</button>
+              </div>
+            `;
+            arenaBox.querySelectorAll('.rps-choice-btn').forEach(b => {
+              b.onclick = () => {
+                socket.emit('pvp:rps_move', { matchId, move: b.dataset.mv });
+                document.getElementById('rpsStatusTxt').textContent = 'Czekamy na ruch przeciwnika...';
+                arenaBox.querySelectorAll('.rps-choice-btn').forEach(x => x.disabled = true);
+              };
+            });
+          }
+          renderRps();
+          pvpModal.classList.remove('view-hidden');
+
+          socket.off('pvp:rps_result');
+          socket.on('pvp:rps_result', ({ bet: b, m1, m2, winnerId }) => {
+            const icons = { rock: '🪨', paper: '📄', scissors: '✂️' };
+            if (!winnerId) {
+              renderRps(`Remis (${icons[m1]} vs ${icons[m2]})! Wybierz ponownie!`);
+              return;
+            }
+            const iWon = winnerId === socket.id;
+            if (iWon) { balance += b * 2; if (typeof playWinSound === 'function') playWinSound(false); if (typeof launchConfetti === 'function') launchConfetti(70); }
+            else if (typeof playLoseSound === 'function') playLoseSound();
+            if (typeof updateSharedUI === 'function') updateSharedUI();
+            arenaBox.innerHTML = `
+              <div class="modal-header"><h3>✊✋✌️ Wynik PKN</h3><button class="close-modal-btn" onclick="document.getElementById('pvpArenaModal').classList.add('view-hidden')">✕</button></div>
+              <div style="text-align:center; font-size:44px;">${icons[m1]} vs ${icons[m2]}</div>
+              <div style="text-align:center; font-size:17px; font-weight:900; color:${iWon ? '#4cff88' : '#ff6b6b'};">
+                ${iWon ? `🎉 WYGRAŁEŚ +${b * 2} $!` : 'Przegrana!'}
+              </div>
+            `;
+          });
+        });
+
+        // C. KÓŁKO I KRZYŻYK
+        function renderTttState({ matchId, bet, board, turn, winnerId, isDraw, p1, p2 }) {
+          const myTurn = turn === socket.id && !winnerId && !isDraw;
+          const myMark = socket.id === p1.id ? 'X' : 'O';
+          let status = myTurn ? `Twoja kolej (${myMark})!` : 'Ruch przeciwnika...';
+          if (winnerId) status = winnerId === socket.id ? `🎉 WYGRAŁEŚ +${bet * 2} $!` : 'Przegrana!';
+          if (isDraw) status = `🤝 Remis! Zwrot ${bet} $.`;
+
+          arenaBox.innerHTML = `
+            <div class="modal-header">
+              <h3>❌⭕ Kółko i Krzyżyk (${bet * 2} $)</h3>
+              ${winnerId || isDraw ? `<button class="close-modal-btn" onclick="document.getElementById('pvpArenaModal').classList.add('view-hidden')">✕</button>` : ''}
+            </div>
+            <div style="text-align:center; font-weight:800; color:${winnerId === socket.id ? '#4cff88' : '#fce397'};">${status}</div>
+            <div class="ttt-board">
+              ${board.map((c, i) => `<button class="ttt-cell" data-ti="${i}" ${c || !myTurn ? 'disabled' : ''}>${c || ''}</button>`).join('')}
+            </div>
+          `;
+          arenaBox.querySelectorAll('.ttt-cell').forEach(btn => {
+            btn.onclick = () => socket.emit('pvp:ttt_move', { matchId, idx: parseInt(btn.dataset.ti, 10) });
+          });
+        }
+
+        socket.on('pvp:ttt_start', (data) => {
+          balance -= data.bet;
+          if (typeof updateSharedUI === 'function') updateSharedUI();
+          renderTttState(data);
+          pvpModal.classList.remove('view-hidden');
+        });
+
+        socket.on('pvp:ttt_update', (data) => {
+          renderTttState(data);
+          if (data.winnerId === socket.id) {
+            balance += data.bet * 2;
+            if (typeof updateSharedUI === 'function') updateSharedUI();
+            if (typeof playWinSound === 'function') playWinSound(false);
+            if (typeof launchConfetti === 'function') launchConfetti(70);
+          } else if (data.isDraw) {
+            balance += data.bet;
+            if (typeof updateSharedUI === 'function') updateSharedUI();
+          } else if (data.winnerId) {
+            if (typeof playLoseSound === 'function') playLoseSound();
+          }
+        });
+      }, 300);
+    })();
+
 
   </script>
 
