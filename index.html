@@ -2514,15 +2514,15 @@
       }
     }
 
-    function spinWheel() {
-      if (isRouletteSpinning || getTotalBet() === 0) return;
+ function spinWheel(forcedIndex = null) {
+   if (isRouletteSpinning || (forcedIndex === null && getTotalBet() === 0)) return;
       isRouletteSpinning = true;
       lastBets = {}; Object.entries(currentBets).forEach(([k, arr]) => lastBets[k] = [...arr]);
       document.querySelectorAll('.winner-flash').forEach(el => el.classList.remove('winner-flash'));
       resultBanner.textContent = 'Kulka w grze... Powodzenia!';
       updateRouletteUI();
 
-      const winningIndex = Math.floor(Math.random() * WHEEL_NUMBERS.length);
+         const winningIndex = (forcedIndex !== null) ? forcedIndex : Math.floor(Math.random() * WHEEL_NUMBERS.length);
       const winningNumber = WHEEL_NUMBERS[winningIndex];
       const duration = 8800 + Math.random() * 600;
       const startTime = performance.now();
@@ -3871,6 +3871,8 @@
 
       setInterval(() => {
         if (typeof currentView !== 'undefined' && currentView !== 'roulette') return;
+     if (window.isInOnlineParty) return;
+
 
         if (typeof isRouletteSpinning !== 'undefined' && isRouletteSpinning) {
           wasSpinning = true;
@@ -5599,7 +5601,21 @@
           };
         });
 
-        socket.on('party:error', (msg) => alert(msg));
+             socket.on('party:error', (msg) => {
+       const note = document.querySelector('#partyModal .party-note');
+       if (note) note.innerHTML = `<strong style="color:#ff6b6b">⚠ ${msg}</strong>`;
+       const tc = document.getElementById('veloraToastContainer');
+       if (tc) {
+         const t = document.createElement('div');
+         t.className = 'velora-toast';
+         t.style.borderColor = '#ff5252';
+         t.innerHTML = `<span style="font-size:20px;">⚠</span><span>${msg}</span>`;
+         tc.appendChild(t);
+         setTimeout(() => { t.classList.add('fade-out'); setTimeout(() => t.remove(), 380); }, 3500);
+       }
+       if (typeof playLoseSound === 'function') playLoseSound();
+     });
+
         socket.on('party:info', (msg) => {
           const note = document.querySelector('#partyModal .party-note');
           if (note) note.innerHTML = `<strong style="color:#4cff88">${msg}</strong>`;
@@ -5607,10 +5623,39 @@
 
         // Aktualizacja stanu Party (członkowie, gotowość, żetony)
         socket.on('party:update', (party) => {
+          window.isInOnlineParty = Boolean(party && party.inGame);
           activeParty = party;
           renderOnlinePartyModal();
           renderPartyChipsOnRoulette();
         });
+
+        socket.on('roulette:timer', ({ timeLeft, spinning }) => {
+          const timerBox = document.querySelector('.roulette-timer-box');
+          const labelEl = document.getElementById('rTimerLabel');
+          const secEl = document.getElementById('rTimerSec');
+          const fillEl = document.getElementById('rTimerFill');
+          if (!timerBox || !labelEl) return;
+
+          if (spinning) {
+            timerBox.classList.remove('urgent');
+            labelEl.textContent = '🎡 Koło w ruchu — koniec zakładów';
+            secEl.textContent = '...';
+            fillEl.style.width = '0%';
+          } else {
+            labelEl.textContent = timeLeft <= 5 ? '⚠ Ostatnie sekundy!' : '⏱ Czas na zakłady (Party)';
+            secEl.textContent = `${timeLeft}s`;
+            fillEl.style.width = `${(timeLeft / 15) * 100}%`;
+            timerBox.classList.toggle('urgent', timeLeft <= 5);
+            if (timeLeft > 0 && timeLeft <= 5 && typeof playWoodFretClick === 'function') playWoodFretClick(0.35);
+          }
+        });
+
+        socket.on('roulette:spin_result', ({ winningIndex }) => {
+          const arm = document.getElementById('croupierSpinArm');
+          if (arm) { arm.classList.remove('spinning-hard'); void arm.offsetWidth; arm.classList.add('spinning-hard'); }
+          if (typeof spinWheel === 'function') spinWheel(winningIndex);
+        });
+
 
         // Lider kliknął Start -> wszyscy wchodzą na Ruletkę
         socket.on('party:enter_roulette', () => {

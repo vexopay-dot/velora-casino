@@ -1,17 +1,15 @@
 const express = require('express');
 const http = require('http');
-const path = require('path');
 const { Server } = require('socket.io');
 
 const app = express();
-app.use(express.static(__dirname)); // Udostępnia index.html, logo.png, muzyka.mp3
+app.use(express.static(__dirname));
 
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' } });
 
-
-const users = new Map(); // socket.id -> { nick, partyId }
-const parties = new Map(); // partyId -> { id, leaderId, members: [{ id, nick, color, ready, bets }], inGame: false }
+const users = new Map();
+const parties = new Map();
 const PARTY_COLORS = ['#fce397', '#00e5ff', '#ff80ab'];
 
 function findSocketByNick(nick) {
@@ -25,7 +23,64 @@ function findSocketByNick(nick) {
 function broadcastParty(partyId) {
   const p = parties.get(partyId);
   if (!p) return;
-  p.members.forEach(m => io.to(m.id).emit('party:update', p));
+  const safeParty = {
+    id: p.id,
+    leaderId: p.leaderId,
+    inGame: p.inGame,
+    members: p.members
+  };
+  p.members.forEach(m => io.to(m.id).emit('party:update', safeParty));
+}
+
+function startPartyRouletteLoop(partyId) {
+  const p = parties.get(partyId);
+  if (!p) return;
+  if (p.timerInterval) clearInterval(p.timerInterval);
+
+  p.timeLeft = 15;
+  p.spinning = false;
+
+  p.timerInterval = setInterval(() => {
+    const party = parties.get(partyId);
+    if (!party || !party.inGame || party.members.length === 0) {
+      clearInterval(p.timerInterval);
+      return;
+    }
+
+    if (party.spinning) return;
+
+    party.timeLeft--;
+    party.members.forEach(m => {
+      io.to(m.id).emit('roulette:timer', { timeLeft: party.timeLeft, spinning: false });
+    });
+
+    if (party.timeLeft <= 0) {
+      const anyoneBet = party.members.some(m => m.bets && Object.keys(m.bets).length > 0);
+      if (!anyoneBet) {
+        party.timeLeft = 15;
+        party.members.forEach(m => io.to(m.id).emit('roulette:no_bets'));
+        return;
+      }
+
+      // Wspólne losowanie jednej liczby (indeks 0..36) dla całego Party
+      party.spinning = true;
+      const winningIndex = Math.floor(Math.random() * 37);
+      party.members.forEach(m => {
+        io.to(m.id).emit('roulette:timer', { timeLeft: 0, spinning: true });
+        io.to(m.id).emit('roulette:spin_result', { winningIndex });
+      });
+
+      // Po 10 sekundach (koniec kręcenia koła) zaczynamy nową rundę 15s
+      setTimeout(() => {
+        const activeP = parties.get(partyId);
+        if (!activeP) return;
+        activeP.spinning = false;
+        activeP.timeLeft = 15;
+        activeP.members.forEach(m => { m.bets = {}; });
+        broadcastParty(partyId);
+      }, 10000);
+    }
+  }, 1000);
 }
 
 function leaveCurrentParty(socketId) {
@@ -37,6 +92,7 @@ function leaveCurrentParty(socketId) {
 
   p.members = p.members.filter(m => m.id !== socketId);
   if (p.members.length === 0) {
+    if (p.timerInterval) clearInterval(p.timerInterval);
     parties.delete(p.id);
   } else {
     if (p.leaderId === socketId) p.leaderId = p.members[0].id;
@@ -49,18 +105,15 @@ io.on('connection', (socket) => {
     users.set(socket.id, { nick: nick || 'Gracz', partyId: null });
   });
 
-  // 1. Wysłanie zaproszenia do drugiego gracza
   socket.on('party:invite', (targetNick) => {
     const sender = users.get(socket.id);
     if (!sender) return;
-
     const targetId = findSocketByNick(targetNick);
     if (!targetId || targetId === socket.id) {
       socket.emit('party:error', `Nie znaleziono gracza "${targetNick}" online.`);
       return;
     }
 
-    // Jeśli wysyłający nie ma jeszcze Party, utwórz je
     if (!sender.partyId) {
       const pid = 'party_' + socket.id;
       const party = {
@@ -84,14 +137,10 @@ io.on('connection', (socket) => {
       return;
     }
 
-    io.to(targetId).emit('party:incoming_invite', {
-      partyId: party.id,
-      fromNick: sender.nick
-    });
+    io.to(targetId).emit('party:incoming_invite', { partyId: party.id, fromNick: sender.nick });
     socket.emit('party:info', `Wysłano zaproszenie do ${targetNick}.`);
   });
 
-  // 2. Akceptacja lub odrzucenie zaproszenia
   socket.on('party:respond_invite', ({ partyId, accept }) => {
     const user = users.get(socket.id);
     const party = parties.get(partyId);
@@ -114,7 +163,6 @@ io.on('connection', (socket) => {
     broadcastParty(party.id);
   });
 
-  // 3. Gotowość w Party
   socket.on('party:toggle_ready', () => {
     const user = users.get(socket.id);
     if (!user || !user.partyId) return;
@@ -125,7 +173,6 @@ io.on('connection', (socket) => {
     broadcastParty(party.id);
   });
 
-  // 4. Lider klika START -> wszyscy wchodzą na Ruletkę
   socket.on('party:start_roulette', () => {
     const user = users.get(socket.id);
     if (!user || !user.partyId) return;
@@ -139,20 +186,19 @@ io.on('connection', (socket) => {
     party.members.forEach(m => { m.bets = {}; });
     broadcastParty(party.id);
     party.members.forEach(m => io.to(m.id).emit('party:enter_roulette'));
+    startPartyRouletteLoop(party.id);
   });
 
-  // 5. Synchronizacja postawionych żetonów na Ruletce
   socket.on('roulette:sync_bets', (betsObj) => {
     const user = users.get(socket.id);
     if (!user || !user.partyId) return;
     const party = parties.get(user.partyId);
-    if (!party) return;
+    if (!party || party.spinning) return;
     const m = party.members.find(x => x.id === socket.id);
     if (m) m.bets = betsObj || {};
     broadcastParty(party.id);
   });
 
-  // 6. Opuszczenie Party
   socket.on('party:leave', () => {
     leaveCurrentParty(socket.id);
     socket.emit('party:update', null);
@@ -166,4 +212,3 @@ io.on('connection', (socket) => {
 
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => console.log(`Velora Server działa na porcie ${PORT}`));
-
