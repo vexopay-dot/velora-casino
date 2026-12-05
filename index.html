@@ -8248,9 +8248,9 @@ window.veloraActiveParty = party;
     })();
 
     // ==========================================
-    // 26. SALA KASYNA 2.5D (CHODZENIE + MULTIPLAYER + WSZYSTKIE GRY)
+    // 26. SALA KASYNA 3D (THREE.JS + MULTIPLAYER + NEONY)
     // ==========================================
-    (function initCasinoHall25D() {
+    (function initCasinoHall3D() {
       const tabsBar = document.querySelector('.menu-tabs');
       if (!tabsBar) return;
 
@@ -8258,20 +8258,19 @@ window.veloraActiveParty = party;
       const hallTabBtn = document.createElement('button');
       hallTabBtn.className = 'menu-tab-btn';
       hallTabBtn.id = 'tabHallBtn';
-      hallTabBtn.textContent = '🏛️ Sala Kasyna';
+      hallTabBtn.textContent = '🏛️ Sala Kasyna 3D';
       tabsBar.appendChild(hallTabBtn);
 
-      // 2. Widok Sali Kasyna
+      // 2. Widok Sali Kasyna 3D
       const hallSection = document.createElement('section');
       hallSection.id = 'hallView';
       hallSection.className = 'view-hidden';
       hallSection.innerHTML = `
-        <div class="hall-stage-wrap">
+        <div class="hall-stage-wrap" id="hall3DContainer" style="height: 580px;">
           <div class="hall-hud-top">
-            <span class="hall-pill">🕹️ Sterowanie: WASD / Strzałki • [E] Zagraj przy stole</span>
+            <span class="hall-pill">🕹️ WASD / Strzałki: Chodzenie • [E] Zagraj przy stole</span>
             <span class="hall-pill" id="hallOnlineCount">👥 W sali: 1</span>
           </div>
-          <canvas id="hallCanvas" width="980" height="580"></canvas>
           <div class="hall-interact-bar hidden-prompt" id="hallInteractBar">
             <span id="hallInteractLabel" style="font-weight:800; color:#fce397; font-size:13.5px;">Stoisko</span>
             <button class="action-btn spin-btn" id="hallEnterGameBtn" style="padding:7px 16px; font-size:12px;">[E] Zagraj</button>
@@ -8281,53 +8280,314 @@ window.veloraActiveParty = party;
       document.body.appendChild(hallSection);
       if (typeof views !== 'undefined') views.hall = hallSection;
 
-      const canvas = document.getElementById('hallCanvas');
-      const ctx = canvas.getContext('2d');
+      const container = document.getElementById('hall3DContainer');
       const onlineCountEl = document.getElementById('hallOnlineCount');
       const interactBar = document.getElementById('hallInteractBar');
       const interactLabel = document.getElementById('hallInteractLabel');
       const enterGameBtn = document.getElementById('hallEnterGameBtn');
 
-      // 3. Wszystkie 10 stanowisk gier rozmieszczone na sali
+      // Stanowiska wszystkich 10 gier (współrzędne 3D X, Z)
       const STATIONS = [
-        { view: 'slots',     name: 'Automaty 777',       icon: '🎰', x: 70,  y: 75,  w: 150, h: 68, color: '#e91e63', accent: '#ff80ab' },
-        { view: 'roulette',  name: 'Europejska Ruletka', icon: '🎡', x: 295, y: 75,  w: 165, h: 74, color: '#147a3e', accent: '#d4af37' },
-        { view: 'blackjack', name: 'Blackjack VIP',      icon: '🃏', x: 525, y: 75,  w: 165, h: 74, color: '#0d5c2d', accent: '#fce397' },
-        { view: 'fortune',   name: 'Koło Fortuny',       icon: '🎯', x: 760, y: 75,  w: 145, h: 74, color: '#6a1b9a', accent: '#ffd54f' },
+        { view: 'slots',     name: 'Automaty 777',       icon: '🎰', x: -13, z: -7.5, w: 5.5, d: 2.6, type: 'slots',    color: 0xff2a9d },
+        { view: 'roulette',  name: 'Europejska Ruletka', icon: '🎡', x: -4,  z: -7.0, w: 5.2, d: 3.0, type: 'roulette', color: 0x16a34a },
+        { view: 'blackjack', name: 'Blackjack VIP',      icon: '🃏', x: 5,   z: -7.0, w: 4.8, d: 3.0, type: 'blackjack',color: 0x0d7a3e },
+        { view: 'fortune',   name: 'Koło Fortuny',       icon: '🎯', x: 13.5,z: -7.0, w: 3.4, d: 2.6, type: 'fortune',  color: 0xd4af37 },
 
-        { view: 'plinko',    name: 'Plinko 3D',          icon: '🔺', x: 70,  y: 255, w: 135, h: 76, color: '#1565c0', accent: '#4fc3f7' },
-        { view: 'crash',     name: 'Crash Multiplayer',  icon: '🚀', x: 775, y: 255, w: 135, h: 76, color: '#b71c1c', accent: '#ff8a80' },
+        { view: 'plinko',    name: 'Plinko 3D',          icon: '🔺', x: -14, z: 0.5,  w: 3.6, d: 3.2, type: 'cabinet',  color: 0x00d2ff },
+        { view: 'crash',     name: 'Crash Multiplayer',  icon: '🚀', x: 14,  z: 0.5,  w: 3.6, d: 3.2, type: 'cabinet',  color: 0xff3b3b },
 
-        { view: 'dice',      name: 'Dice 0–100',         icon: '🎲', x: 95,  y: 445, w: 145, h: 70, color: '#283593', accent: '#9fa8da' },
-        { view: 'mines',     name: 'Mines VIP',          icon: '💣', x: 300, y: 445, w: 145, h: 70, color: '#2e7d32', accent: '#69f0ae' },
-        { view: 'scratch',   name: 'Zdrapki VIP',        icon: '🎫', x: 525, y: 445, w: 145, h: 70, color: '#8c6812', accent: '#fce397' },
-        { view: 'chicken',   name: 'Chicken Road',       icon: '🐔', x: 740, y: 445, w: 145, h: 70, color: '#d84315', accent: '#ffab91' }
+        { view: 'dice',      name: 'Dice 0–100',         icon: '🎲', x: -12, z: 7.5,  w: 4.2, d: 2.8, type: 'dice',     color: 0x4f46e5 },
+        { view: 'mines',     name: 'Mines VIP',          icon: '💣', x: -4,  z: 7.5,  w: 4.0, d: 2.6, type: 'cabinet',  color: 0x22c55e },
+        { view: 'scratch',   name: 'Zdrapki VIP',        icon: '🎫', x: 4,   z: 7.5,  w: 4.0, d: 2.6, type: 'cabinet',  color: 0xf59e0b },
+        { view: 'chicken',   name: 'Chicken Road',       icon: '🐔', x: 12,  z: 7.5,  w: 4.0, d: 2.6, type: 'cabinet',  color: 0xf97316 }
       ];
 
-      // Stan lokalnego gracza i innych graczy online
-      const myPlayer = { x: 490, y: 300, dir: 'down', walkTick: 0 };
-      const remotePlayers = new Map();
-      const chatBubbles = new Map(); // nick -> { text, until }
+      let inHall = false;
+      let threeReady = false;
+      let scene, camera, renderer;
+      let myMesh = null;
+      const remoteMeshes = new Map();
+      const animatedProps = [];
+      const myPlayer = { x: 0, z: 1.5, rotY: 0, walkTick: 0 };
       const keys = {};
       let nearestStation = null;
       let lastEmitTime = 0;
-      let inHall = false;
+
+      // Ładowanie biblioteki Three.js z CDN
+      function loadThree(cb) {
+        if (window.THREE) return cb();
+        const s = document.createElement('script');
+        s.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+        s.onload = cb;
+        document.head.appendChild(s);
+      }
+
+      // Generowanie tekstury fioletowego dywanu w romby (jak na zdjęciu)
+      function createCarpetTexture() {
+        const c = document.createElement('canvas');
+        c.width = 128; c.height = 128;
+        const g = c.getContext('2d');
+        g.fillStyle = '#3b1566';
+        g.fillRect(0, 0, 128, 128);
+        g.strokeStyle = '#572294';
+        g.lineWidth = 3;
+        g.beginPath();
+        g.moveTo(64, 0); g.lineTo(128, 64); g.lineTo(64, 128); g.lineTo(0, 64); g.closePath();
+        g.stroke();
+        g.strokeStyle = 'rgba(212, 175, 55, 0.22)';
+        g.lineWidth = 1.5;
+        g.strokeRect(18, 18, 92, 92);
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(16, 11);
+        return tex;
+      }
+
+      // Etykieta 3D (podpis stołu lub nick gracza)
+      function createLabelSprite(text, bg = 'rgba(10,6,20,0.82)', fg = '#fce397') {
+        const c = document.createElement('canvas');
+        c.width = 256; c.height = 64;
+        const g = c.getContext('2d');
+        g.fillStyle = bg;
+        g.beginPath(); g.roundRect(8, 10, 240, 44, 16); g.fill();
+        g.strokeStyle = '#d4af37'; g.lineWidth = 3; g.stroke();
+        g.fillStyle = fg;
+        g.font = 'bold 22px Segoe UI';
+        g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText(text, 128, 33);
+        const tex = new THREE.CanvasTexture(c);
+        const mat = new THREE.SpriteMaterial({ map: tex, transparent: true });
+        const sp = new THREE.Sprite(mat);
+        sp.scale.set(4.2, 1.05, 1);
+        return sp;
+      }
+
+      // Budowanie postaci 3D
+      function createCharacter3D(nick, avatar, isMe) {
+        const group = new THREE.Group();
+        const suitColor = isMe ? 0xd4af37 : 0x00d2ff;
+
+        // Nogi
+        const legGeo = new THREE.BoxGeometry(0.28, 0.75, 0.28);
+        const legMat = new THREE.MeshStandardMaterial({ color: 0x181820 });
+        const leftLeg = new THREE.Mesh(legGeo, legMat); leftLeg.position.set(-0.2, 0.38, 0); leftLeg.castShadow = true;
+        const rightLeg = new THREE.Mesh(legGeo, legMat); rightLeg.position.set(0.2, 0.38, 0); rightLeg.castShadow = true;
+        group.add(leftLeg, rightLeg);
+
+        // Tułów
+        const body = new THREE.Mesh(
+          new THREE.BoxGeometry(0.85, 1.0, 0.5),
+          new THREE.MeshStandardMaterial({ color: suitColor, roughness: 0.4, metalness: 0.3 })
+        );
+        body.position.y = 1.25; body.castShadow = true;
+        group.add(body);
+
+        // Głowa
+        const head = new THREE.Mesh(
+          new THREE.SphereGeometry(0.38, 16, 16),
+          new THREE.MeshStandardMaterial({ color: 0xf5cfa0, roughness: 0.5 })
+        );
+        head.position.y = 2.08; head.castShadow = true;
+        group.add(head);
+
+        // Podpis z nickiem i awatarem nad głową
+        const label = createLabelSprite(`${avatar || '🎩'} ${nick}`, isMe ? 'rgba(20,45,30,0.9)' : 'rgba(12,16,32,0.85)', isMe ? '#fce397' : '#ffffff');
+        label.position.y = 3.05;
+        label.scale.set(3.4, 0.85, 1);
+        group.add(label);
+
+        group.userData = { leftLeg, rightLeg };
+        return group;
+      }
+
+      // Dekoracja: donica z rośliną
+      function addPlant(x, z) {
+        const g = new THREE.Group();
+        const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.38, 0.9, 10), new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.5 }));
+        pot.position.y = 0.45; pot.castShadow = true;
+        const leaves = new THREE.Mesh(new THREE.DodecahedronGeometry(0.85, 0), new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.8 }));
+        leaves.position.y = 1.4; leaves.castShadow = true;
+        g.add(pot, leaves);
+        g.position.set(x, 0, z);
+        scene.add(g);
+      }
+
+      // Dekoracja: wielkie czerwone kości kasynowe (jak na zdjęciu)
+      function addGiantDice(x, z) {
+        const g = new THREE.Group();
+        const mat = new THREE.MeshStandardMaterial({ color: 0xd32f2f, roughness: 0.25, metalness: 0.2 });
+        const d1 = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.4, 1.4), mat);
+        d1.position.y = 0.7; d1.rotation.y = 0.4; d1.castShadow = true;
+        const d2 = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.15, 1.15), mat);
+        d2.position.set(0.1, 1.95, 0); d2.rotation.set(0.3, 0.8, 0.2); d2.castShadow = true;
+        g.add(d1, d2);
+        g.position.set(x, 0, z);
+        scene.add(g);
+        animatedProps.push({ mesh: d2, speed: 0.015 });
+      }
+
+      function initThreeScene() {
+        if (threeReady) return;
+        threeReady = true;
+
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x0d0618);
+        scene.fog = new THREE.Fog(0x0d0618, 32, 68);
+
+        const w = container.clientWidth || 980;
+        const h = container.clientHeight || 580;
+        camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 120);
+        camera.position.set(0, 22, 24);
+
+        renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(w, h);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        container.insertBefore(renderer.domElement, container.firstChild);
+
+        // Światła (klimat ciemnego neonowego kasyna)
+        scene.add(new THREE.AmbientLight(0x8a6bbd, 0.75));
+        const dirLight = new THREE.DirectionalLight(0xfff3d1, 0.95);
+        dirLight.position.set(14, 28, 16);
+        dirLight.castShadow = true;
+        dirLight.shadow.mapSize.width = 1024;
+        dirLight.shadow.mapSize.height = 1024;
+        scene.add(dirLight);
+
+        // Kolorowe światła neonowe rzucające poświatę na dywan
+        const neonColors = [
+          { c: 0xff2a9d, x: -13, z: -6 },
+          { c: 0x00d2ff, x: -13, z: 2 },
+          { c: 0x22c55e, x: 0,   z: -6 },
+          { c: 0xf59e0b, x: 13,  z: 2 }
+        ];
+        neonColors.forEach(n => {
+          const pl = new THREE.PointLight(n.c, 1.35, 18);
+          pl.position.set(n.x, 4.5, n.z);
+          scene.add(pl);
+        });
+
+        // Podłoga (fioletowy dywan)
+        const floor = new THREE.Mesh(
+          new THREE.PlaneGeometry(42, 26),
+          new THREE.MeshStandardMaterial({ map: createCarpetTexture(), roughness: 0.85 })
+        );
+        floor.rotation.x = -Math.PI / 2;
+        floor.receiveShadow = true;
+        scene.add(floor);
+
+        // Ściany tylna i boczne (z neonową złotą listwą)
+        const wallMat = new THREE.MeshStandardMaterial({ color: 0x1e0e36, roughness: 0.7 });
+        const trimMat = new THREE.MeshBasicMaterial({ color: 0xd4af37 });
+
+        const backWall = new THREE.Mesh(new THREE.BoxGeometry(42, 5.5, 0.8), wallMat);
+        backWall.position.set(0, 2.75, -13); scene.add(backWall);
+        const backTrim = new THREE.Mesh(new THREE.BoxGeometry(42, 0.22, 0.9), trimMat);
+        backTrim.position.set(0, 5.2, -12.95); scene.add(backTrim);
+
+        const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.8, 5.5, 26), wallMat);
+        leftWall.position.set(-21, 2.75, 0); scene.add(leftWall);
+        const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.8, 5.5, 26), wallMat);
+        rightWall.position.set(21, 2.75, 0); scene.add(rightWall);
+
+        // Budowanie 10 stanowisk gier 3D
+        STATIONS.forEach(s => {
+          const group = new THREE.Group();
+          group.position.set(s.x, 0, s.z);
+
+          if (s.type === 'slots') {
+            // Rząd 4 świecących automatów 777
+            for (let i = -1.5; i <= 1.5; i += 1) {
+              const cab = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.5, 1.3), new THREE.MeshStandardMaterial({ color: 0x22162b, metalness: 0.4 }));
+              cab.position.set(i * 1.3, 1.25, 0); cab.castShadow = true;
+              const screen = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.9, 0.1), new THREE.MeshBasicMaterial({ color: s.color }));
+              screen.position.set(i * 1.3, 1.6, 0.66);
+              group.add(cab, screen);
+            }
+          } else if (s.type === 'roulette' || s.type === 'blackjack') {
+            // Stół kasynowy z zielonym suknem i złotą ramą
+            const base = new THREE.Mesh(new THREE.BoxGeometry(s.w, 1.1, s.d), new THREE.MeshStandardMaterial({ color: 0x3a1808, roughness: 0.5 }));
+            base.position.y = 0.55; base.castShadow = true;
+            const felt = new THREE.Mesh(new THREE.BoxGeometry(s.w - 0.35, 0.12, s.d - 0.35), new THREE.MeshStandardMaterial({ color: s.color, roughness: 0.9 }));
+            felt.position.y = 1.15;
+            group.add(base, felt);
+
+            if (s.type === 'roulette') {
+              const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 0.25, 20), new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.7 }));
+              wheel.position.set(-1.3, 1.28, 0);
+              group.add(wheel);
+              animatedProps.push({ mesh: wheel, speed: 0.03 });
+            }
+          } else if (s.type === 'fortune') {
+            const stand = new THREE.Mesh(new THREE.BoxGeometry(0.7, 2.2, 0.7), new THREE.MeshStandardMaterial({ color: 0x2b1206 }));
+            stand.position.y = 1.1;
+            const wheel = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.35, 0.2, 16), new THREE.MeshStandardMaterial({ color: 0xd4af37, emissive: 0x5c3d00, metalness: 0.5 }));
+            wheel.rotation.x = Math.PI / 2; wheel.position.y = 2.4;
+            group.add(stand, wheel);
+            animatedProps.push({ mesh: wheel, axis: 'z', speed: 0.025 });
+          } else {
+            // Neonowe stoisko / automat arkadowy
+            const body = new THREE.Mesh(new THREE.BoxGeometry(s.w * 0.75, 2.2, s.d * 0.75), new THREE.MeshStandardMaterial({ color: 0x1b1d2b, metalness: 0.4 }));
+            body.position.y = 1.1; body.castShadow = true;
+            const glow = new THREE.Mesh(new THREE.BoxGeometry(s.w * 0.65, 0.95, s.d * 0.78), new THREE.MeshBasicMaterial({ color: s.color }));
+            glow.position.y = 1.45;
+            group.add(body, glow);
+          }
+
+          const label = createLabelSprite(`${s.icon} ${s.name}`);
+          label.position.y = 3.5;
+          group.add(label);
+          scene.add(group);
+        });
+
+        // Dekoracje
+        addPlant(-18.5, -10.5);
+        addPlant(18.5, -10.5);
+        addPlant(-18.5, 10.5);
+        addPlant(18.5, 10.5);
+        addGiantDice(9.2, -10.5);
+        addGiantDice(-8.5, 10.2);
+
+        // Twoja postać 3D
+        myMesh = createCharacter3D(playerProfile.nick || 'Ty', playerProfile.avatarType === 'emoji' ? playerProfile.avatarValue : '🎩', true);
+        myMesh.position.set(myPlayer.x, 0, myPlayer.z);
+        scene.add(myMesh);
+
+        window.addEventListener('resize', () => {
+          if (!renderer || !camera || !inHall) return;
+          const nw = container.clientWidth || 980;
+          const nh = container.clientHeight || 580;
+          camera.aspect = nw / nh;
+          camera.updateProjectionMatrix();
+          renderer.setSize(nw, nh);
+        });
+      }
+
+      // Konwersja współrzędnych 3D <-> serwer (kompatybilna z Twoim server.js)
+      const toServerX = (wx) => Math.round(490 + wx * 22);
+      const toServerY = (wz) => Math.round(290 + wz * 22);
+      const fromServerX = (sx) => (sx - 490) / 22;
+      const fromServerZ = (sy) => (sy - 290) / 22;
 
       function enterHall() {
         if (typeof switchView === 'function') {
           switchView('hall');
           const brand = document.getElementById('headerBrand');
-          if (brand) brand.textContent = '♦ Sala Kasyna 2.5D';
+          if (brand) brand.textContent = '♦ Sala Kasyna 3D';
         }
         inHall = true;
-        if (window.veloraSocket) {
-          window.veloraSocket.emit('hall:join', {
-            nick: playerProfile.nick || 'Gracz',
-            avatar: playerProfile.avatarType === 'emoji' ? playerProfile.avatarValue : '🎩',
-            x: myPlayer.x,
-            y: myPlayer.y
-          });
-        }
+        loadThree(() => {
+          initThreeScene();
+          if (window.veloraSocket) {
+            window.veloraSocket.emit('hall:join', {
+              nick: playerProfile.nick || 'Gracz',
+              avatar: playerProfile.avatarType === 'emoji' ? playerProfile.avatarValue : '🎩',
+              x: toServerX(myPlayer.x),
+              y: toServerY(myPlayer.z)
+            });
+          }
+        });
       }
 
       function leaveHall() {
@@ -8337,8 +8597,6 @@ window.veloraActiveParty = party;
       }
 
       hallTabBtn.addEventListener('click', enterHall);
-
-      // Wyjście z Sali po kliknięciu "← Menu"
       const backBtn = document.getElementById('backToMenuBtn');
       if (backBtn) backBtn.addEventListener('click', leaveHall);
 
@@ -8363,139 +8621,118 @@ window.veloraActiveParty = party;
           keys[k] = true;
           e.preventDefault();
         }
-        if ((k === 'e' || k === 'enter') && nearestStation) {
-          openNearestGame();
-        }
+        if ((k === 'e' || k === 'enter') && nearestStation) openNearestGame();
       });
+      window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
 
-      window.addEventListener('keyup', (e) => {
-        keys[e.key.toLowerCase()] = false;
-      });
-
-      // Podpięcie Socket.io dla innych graczy i dymków czatu
+      // Synchronizacja Multiplayer (inni gracze w 3D)
       const waitSock = setInterval(() => {
         if (!window.veloraSocket) return;
         clearInterval(waitSock);
         const socket = window.veloraSocket;
 
         socket.on('hall:players', (list) => {
-          remotePlayers.clear();
-          (list || []).forEach(p => {
-            if (p.id !== socket.id) remotePlayers.set(p.id, p);
-          });
           onlineCountEl.textContent = `👥 W sali: ${Math.max(1, (list || []).length)}`;
+          if (!scene) return;
+          const activeIds = new Set();
+          (list || []).forEach(p => {
+            if (p.id === socket.id) return;
+            activeIds.add(p.id);
+            if (!remoteMeshes.has(p.id)) {
+              const mesh = createCharacter3D(p.nick, p.avatar, false);
+              mesh.position.set(fromServerX(p.x), 0, fromServerZ(p.y));
+              scene.add(mesh);
+              remoteMeshes.set(p.id, { mesh, tx: fromServerX(p.x), tz: fromServerZ(p.y) });
+            }
+          });
+          for (const [id, obj] of remoteMeshes.entries()) {
+            if (!activeIds.has(id)) { scene.remove(obj.mesh); remoteMeshes.delete(id); }
+          }
         });
 
         socket.on('hall:player_moved', (p) => {
-          if (p.id !== socket.id) remotePlayers.set(p.id, p);
-        });
-
-        socket.on('chat:message', ({ nick, text }) => {
-          chatBubbles.set(nick, { text: text.slice(0, 42), until: Date.now() + 5000 });
+          if (p.id === socket.id || !scene) return;
+          if (!remoteMeshes.has(p.id)) {
+            const mesh = createCharacter3D(p.nick, p.avatar, false);
+            mesh.position.set(fromServerX(p.x), 0, fromServerZ(p.y));
+            scene.add(mesh);
+            remoteMeshes.set(p.id, { mesh, tx: fromServerX(p.x), tz: fromServerZ(p.y) });
+          } else {
+            const obj = remoteMeshes.get(p.id);
+            obj.tx = fromServerX(p.x);
+            obj.tz = fromServerZ(p.y);
+          }
         });
       }, 300);
 
-      function collidesWithStation(nx, ny) {
-        const r = 15;
-        if (nx < 38 || nx > canvas.width - 38 || ny < 48 || ny > canvas.height - 32) return true;
+      function collides3D(nx, nz) {
+        if (nx < -19.2 || nx > 19.2 || nz < -11.2 || nz > 11.2) return true;
         for (const s of STATIONS) {
-          if (nx + r > s.x && nx - r < s.x + s.w && ny + r > s.y && ny - r < s.y + s.h) return true;
+          if (Math.abs(nx - s.x) < s.w / 2 + 0.65 && Math.abs(nz - s.z) < s.d / 2 + 0.65) return true;
         }
         return false;
       }
 
-      function drawPlayer(p, isMe, animTick) {
-        const bob = animTick > 0 ? Math.abs(Math.sin(animTick)) * 4 : 0;
+      function animateHall3D(now) {
+        requestAnimationFrame(animateHall3D);
+        if (!inHall || !threeReady) return;
 
-        // Cień pod postacią
-        ctx.beginPath();
-        ctx.ellipse(p.x, p.y + 14, 15, 7, 0, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
-        ctx.fill();
-
-        // Tułów (elegancki garnitur VIP)
-        ctx.fillStyle = isMe ? '#d4af37' : '#00bcd4';
-        ctx.beginPath();
-        ctx.roundRect(p.x - 11, p.y - 4 - bob, 22, 19, 7);
-        ctx.fill();
-        ctx.lineWidth = 1.5;
-        ctx.strokeStyle = '#ffffff';
-        ctx.stroke();
-
-        // Głowa + awatar emoji
-        ctx.beginPath();
-        ctx.arc(p.x, p.y - 14 - bob, 13, 0, Math.PI * 2);
-        ctx.fillStyle = '#1b1d24';
-        ctx.fill();
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = isMe ? '#fce397' : '#80deea';
-        ctx.stroke();
-
-        ctx.font = '16px Segoe UI';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(p.avatar || '🎩', p.x, p.y - 13 - bob);
-
-        // Nick pod/nad postacią
-        ctx.font = 'bold 11px Segoe UI';
-        const nickW = Math.max(44, ctx.measureText(p.nick).width + 12);
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
-        ctx.beginPath();
-        ctx.roundRect(p.x - nickW / 2, p.y - 42 - bob, nickW, 16, 6);
-        ctx.fill();
-        ctx.fillStyle = isMe ? '#fce397' : '#ffffff';
-        ctx.fillText(p.nick, p.x, p.y - 34 - bob);
-
-        // Dymek z czatu nad głową
-        const bubble = chatBubbles.get(p.nick);
-        if (bubble && bubble.until > Date.now()) {
-          ctx.font = '11.5px Segoe UI';
-          const bw = ctx.measureText(bubble.text).width + 16;
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
-          ctx.beginPath();
-          ctx.roundRect(p.x - bw / 2, p.y - 68 - bob, bw, 22, 9);
-          ctx.fill();
-          ctx.fillStyle = '#111';
-          ctx.fillText(bubble.text, p.x, p.y - 57 - bob);
-        }
-      }
-
-      function renderHallLoop(now) {
-        requestAnimationFrame(renderHallLoop);
-        if (!inHall) return;
-
-        // 1. Ruch lokalnego gracza
-        let dx = 0, dy = 0;
-        if (keys['w'] || keys['arrowup']) dy -= 1;
-        if (keys['s'] || keys['arrowdown']) dy += 1;
+        // 1. Ruch Twojej postaci
+        let dx = 0, dz = 0;
+        if (keys['w'] || keys['arrowup']) dz -= 1;
+        if (keys['s'] || keys['arrowdown']) dz += 1;
         if (keys['a'] || keys['arrowleft']) dx -= 1;
         if (keys['d'] || keys['arrowright']) dx += 1;
 
-        const speed = 3.6;
-        if (dx !== 0 || dy !== 0) {
-          const len = Math.hypot(dx, dy);
+        const speed = 0.19;
+        if (dx !== 0 || dz !== 0) {
+          const len = Math.hypot(dx, dz);
           const nx = myPlayer.x + (dx / len) * speed;
-          const ny = myPlayer.y + (dy / len) * speed;
-          if (!collidesWithStation(nx, myPlayer.y)) myPlayer.x = nx;
-          if (!collidesWithStation(myPlayer.x, ny)) myPlayer.y = ny;
-          myPlayer.walkTick += 0.25;
+          const nz = myPlayer.z + (dz / len) * speed;
+          if (!collides3D(nx, myPlayer.z)) myPlayer.x = nx;
+          if (!collides3D(myPlayer.x, nz)) myPlayer.z = nz;
+          myPlayer.rotY = Math.atan2(dx, dz);
+          myPlayer.walkTick += 0.28;
 
-          if (window.veloraSocket && now - lastEmitTime > 50) {
+          if (window.veloraSocket && now - lastEmitTime > 55) {
             lastEmitTime = now;
-            window.veloraSocket.emit('hall:move', { x: Math.round(myPlayer.x), y: Math.round(myPlayer.y), dir: myPlayer.dir });
+            window.veloraSocket.emit('hall:move', { x: toServerX(myPlayer.x), y: toServerY(myPlayer.z) });
           }
         } else {
           myPlayer.walkTick = 0;
         }
 
-        // 2. Sprawdź najbliższe stanowisko gry
+        if (myMesh) {
+          myMesh.position.set(myPlayer.x, 0, myPlayer.z);
+          myMesh.rotation.y = myPlayer.rotY;
+          const swing = myPlayer.walkTick > 0 ? Math.sin(myPlayer.walkTick) * 0.55 : 0;
+          myMesh.userData.leftLeg.rotation.x = swing;
+          myMesh.userData.rightLeg.rotation.x = -swing;
+        }
+
+        // Płynne podążanie kamery (kąt izometryczny 3D)
+        camera.position.x += (myPlayer.x * 0.65 - camera.position.x) * 0.06;
+        camera.position.z += (myPlayer.z * 0.55 + 21 - camera.position.z) * 0.06;
+        camera.lookAt(myPlayer.x * 0.55, 0.8, myPlayer.z * 0.45);
+
+        // Płynny ruch innych graczy
+        remoteMeshes.forEach(obj => {
+          obj.mesh.position.x += (obj.tx - obj.mesh.position.x) * 0.18;
+          obj.mesh.position.z += (obj.tz - obj.mesh.position.z) * 0.18;
+        });
+
+        // Obracające się rekwizyty (koło ruletki, koło fortuny, wielkie kostki)
+        animatedProps.forEach(p => {
+          if (p.axis === 'z') p.mesh.rotation.z += p.speed;
+          else p.mesh.rotation.y += p.speed;
+        });
+
+        // Sprawdzanie najbliższego stołu
         nearestStation = null;
-        let minDist = 78;
+        let minD = 4.2;
         for (const s of STATIONS) {
-          const cx = s.x + s.w / 2;
-          const cy = s.y + s.h / 2;
-          const d = Math.hypot(myPlayer.x - cx, myPlayer.y - cy) - Math.max(s.w, s.h) * 0.35;
-          if (d < minDist) { minDist = d; nearestStation = s; }
+          const d = Math.hypot(myPlayer.x - s.x, myPlayer.z - s.z) - Math.max(s.w, s.d) * 0.35;
+          if (d < minD) { minD = d; nearestStation = s; }
         }
 
         if (nearestStation) {
@@ -8505,94 +8742,10 @@ window.veloraActiveParty = party;
           interactBar.classList.add('hidden-prompt');
         }
 
-        // 3. Rysowanie Sali Kasyna (dywan w stylu retro-neon VIP + złote ściany)
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-        const floorGrad = ctx.createRadialGradient(490, 290, 40, 490, 290, 560);
-        floorGrad.addColorStop(0, '#301454');
-        floorGrad.addColorStop(0.6, '#1f0d38');
-        floorGrad.addColorStop(1, '#120721');
-        ctx.fillStyle = floorGrad;
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        // Wzór dywanu (siatka rombów)
-        ctx.strokeStyle = 'rgba(212, 175, 55, 0.08)';
-        ctx.lineWidth = 1;
-        for (let x = -580; x < canvas.width + 580; x += 48) {
-          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 580, 580); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(x, 580); ctx.lineTo(x + 580, 0); ctx.stroke();
-        }
-
-        // Środkowy złoty medalion na podłodze
-        ctx.beginPath();
-        ctx.arc(490, 295, 76, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(212, 175, 55, 0.08)';
-        ctx.fill();
-        ctx.lineWidth = 2.5;
-        ctx.strokeStyle = 'rgba(252, 227, 151, 0.32)';
-        ctx.stroke();
-        ctx.fillStyle = 'rgba(252, 227, 151, 0.28)';
-        ctx.font = 'bold 16px Georgia';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('VELORA VIP', 490, 295);
-
-        // Ściany zewnętrzne (efekt 2.5D)
-        ctx.strokeStyle = '#d4af37';
-        ctx.lineWidth = 6;
-        ctx.strokeRect(20, 32, canvas.width - 40, canvas.height - 52);
-
-        // 4. Rysowanie stanowisk gier (2.5D z podstawą i neonowym blatem)
-        STATIONS.forEach(s => {
-          const isNear = nearestStation && nearestStation.view === s.view;
-
-          // Cień / podstawa 2.5D
-          ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
-          ctx.beginPath();
-          ctx.roundRect(s.x + 4, s.y + 10, s.w, s.h, 14);
-          ctx.fill();
-
-          // Korpus stołu/automatu
-          ctx.fillStyle = s.color;
-          ctx.beginPath();
-          ctx.roundRect(s.x, s.y, s.w, s.h, 14);
-          ctx.fill();
-
-          // Złota / podświetlona ramka
-          ctx.lineWidth = isNear ? 3.5 : 2;
-          ctx.strokeStyle = isNear ? '#ffffff' : s.accent;
-          if (isNear) { ctx.shadowColor = '#fce397'; ctx.shadowBlur = 18; }
-          ctx.stroke();
-          ctx.shadowBlur = 0;
-
-          // Ikona i podpis stanowiska
-          ctx.font = '26px Segoe UI';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(s.icon, s.x + s.w / 2, s.y + s.h / 2 - 10);
-
-          ctx.fillStyle = '#ffffff';
-          ctx.font = 'bold 11.5px Segoe UI';
-          ctx.fillText(s.name, s.x + s.w / 2, s.y + s.h - 14);
-        });
-
-        // 5. Rysowanie wszystkich graczy (posortowane wg osi Y dla efektu głębi 2.5D)
-        const allChars = [
-          ...Array.from(remotePlayers.values()).map(rp => ({ ...rp, isMe: false, tick: 0 })),
-          {
-            x: myPlayer.x,
-            y: myPlayer.y,
-            nick: playerProfile.nick || 'Ty',
-            avatar: playerProfile.avatarType === 'emoji' ? playerProfile.avatarValue : '🎩',
-            isMe: true,
-            tick: myPlayer.walkTick
-          }
-        ].sort((a, b) => a.y - b.y);
-
-        allChars.forEach(ch => drawPlayer(ch, ch.isMe, ch.tick));
+        renderer.render(scene, camera);
       }
 
-      requestAnimationFrame(renderHallLoop);
+      requestAnimationFrame(animateHall3D);
     })();
 
 
