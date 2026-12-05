@@ -1898,81 +1898,311 @@
       padding: 15px 38px !important; font-size: 18px !important;
     }
 
-    /* === SALA KASYNA 2.5D (MULTIPLAYER) === */
-    #hallView {
-      flex: 1;
+    /* === SYSTEM RANG, XP I PERKÓW === */
+    .xp-box {
+      background: rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .xp-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 800; }
+    .xp-bar-bg { width: 100%; height: 9px; background: rgba(255, 255, 255, 0.12); border-radius: 999px; overflow: hidden; }
+    .xp-bar-fill { height: 100%; background: linear-gradient(90deg, #d4af37, #fce397, #4cff88); border-radius: 999px; transition: width 0.35s ease; }
+    .xp-perk-note { font-size: 11.5px; color: #4cff88; font-weight: 700; }
+
+    /* === ANIMOWANE TYTUŁY VIP (Z EFEKTAMI I ISKRAMI) === */
+    .vip-tag {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 10.5px;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      margin-right: 5px;
+      text-transform: uppercase;
+      vertical-align: middle;
+      overflow: visible;
+    }
+    .vip-tag.t-gold {
+      background: linear-gradient(90deg, #8c6812, #fce397, #d4af37);
+      color: #161002;
+      box-shadow: 0 0 10px rgba(252, 227, 151, 0.65);
+    }
+    .vip-tag.t-neon {
+      background: #091826;
+      color: #00f0ff;
+      border: 1px solid #00f0ff;
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.75);
+      animation: neonPulse 1.5s ease-in-out infinite alternate;
+    }
+    .vip-tag.t-fire {
+      background: linear-gradient(90deg, #ff3d00, #ffab00, #ff1744);
+      color: #fff;
+      box-shadow: 0 0 14px rgba(255, 61, 0, 0.85);
+    }
+    .vip-tag.t-fire::after, .vip-tag.t-diamond::after, .vip-tag.t-mythic::after {
+      content: "✦";
+      position: absolute;
+      top: -6px;
+      right: -4px;
+      font-size: 11px;
+      color: #fff7b2;
+      pointer-events: none;
+      animation: tagSparkle 1.4s ease-out infinite;
+    }
+    .vip-tag.t-diamond {
+      background: linear-gradient(135deg, #b3e5fc, #00bcd4, #e0f7fa);
+      color: #042229;
+      box-shadow: 0 0 16px rgba(0, 229, 255, 0.85);
+    }
+    .vip-tag.t-mythic {
+      background: linear-gradient(90deg, #ff00cc, #7b2cbf, #00e5ff, #ff00cc);
+      background-size: 250% 100%;
+      color: #fff;
+      box-shadow: 0 0 18px rgba(255, 0, 204, 0.8);
+      animation: mythicFlow 2.5s linear infinite;
+    }
+    @keyframes neonPulse { from { box-shadow: 0 0 6px #00f0ff; } to { box-shadow: 0 0 18px #00f0ff; } }
+    @keyframes mythicFlow { 0% { background-position: 0% 50%; } 100% { background-position: 250% 50%; } }
+    @keyframes tagSparkle {
+      0%   { opacity: 0; transform: translate(0, 4px) scale(0.5); }
+      40%  { opacity: 1; transform: translate(-4px, -6px) scale(1.2); }
+      100% { opacity: 0; transform: translate(-10px, -16px) scale(0.4); }
+    }
+
+    /* === SKLEP VIP I SKRZYNKI CS === */
+    #casesContainer, #shopContainer {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 18px;
+      max-width: 1140px;
+      width: 100%;
+    }
+    .case-card, .shop-card {
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.65));
+      border: 2px solid rgba(212, 175, 55, 0.5);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65);
+      transition: transform 0.22s ease, border-color 0.22s ease;
+    }
+    .case-card:hover, .shop-card:hover { transform: translateY(-5px); border-color: var(--gold-bright); }
+    .case-icon-big { font-size: 46px; filter: drop-shadow(0 6px 12px rgba(0,0,0,0.8)); }
+    .case-card h4, .shop-card h4 { margin: 0; font-family: Georgia, serif; font-size: 16px; color: var(--gold-bright); }
+
+    /* Roller CS:GO */
+    .cs-roller-wrap {
+      position: relative;
+      width: 100%;
+      height: 126px;
+      background: #0a0c10;
+      border: 3px solid var(--gold);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.95);
+    }
+    .cs-roller-line {
+      position: absolute;
+      top: 0; bottom: 0; left: 50%;
+      width: 3px;
+      background: #ff3d3d;
+      box-shadow: 0 0 12px #ff3d3d;
+      z-index: 6;
+      transform: translateX(-50%);
+    }
+    .cs-roller-track {
+      display: flex;
+      align-items: center;
+      height: 100%;
+      will-change: transform;
+    }
+    .cs-item-slot {
+      width: 112px;
+      height: 102px;
+      margin: 0 4px;
+      flex-shrink: 0;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border-bottom: 4px solid #78909c;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 14px 24px 22px;
-      gap: 12px;
-      max-width: 1120px;
-      width: 100%;
-      margin: 0 auto;
+      gap: 4px;
+      padding: 6px;
+      text-align: center;
+    }
+    .cs-item-slot.r-common    { border-bottom-color: #90a4ae; }
+    .cs-item-slot.r-rare      { border-bottom-color: #29b6f6; background: rgba(41, 182, 246, 0.12); }
+    .cs-item-slot.r-epic      { border-bottom-color: #ab47bc; background: rgba(171, 71, 188, 0.16); }
+    .cs-item-slot.r-legendary { border-bottom-color: #ffca28; background: rgba(255, 202, 40, 0.2); }
+    .cs-item-slot.r-mythic    { border-bottom-color: #ff1744; background: rgba(255, 23, 68, 0.24); }
+
+    /* Ekwipunek i Historia gier */
+    .inv-bar {
+      grid-column: 1 / -1;
+      background: rgba(0, 0, 0, 0.5);
+      border: 1.5px solid rgba(212, 175, 55, 0.45);
+      border-radius: 16px;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .inv-items-grid { display: flex; flex-wrap: wrap; gap: 8px; max-height: 140px; overflow-y: auto; }
+    .inv-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(212, 175, 55, 0.4); font-size: 12px; font-weight: 700;
+    }
+    .history-table-list { display: flex; flex-direction: column; gap: 6px; max-height: 170px; overflow-y: auto; }
+    .hist-game-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 7px 10px; border-radius: 9px; background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(212, 175, 55, 0.22); font-size: 12px;
     }
 
-    .hall-stage-wrap {
-      position: relative;
-      width: 100%;
-      max-width: 980px;
-      border: 4px solid var(--gold);
-      border-radius: 22px;
-      overflow: hidden;
-      background: #130b24;
-      box-shadow: 0 26px 65px rgba(0, 0, 0, 0.88), 0 0 30px rgba(212, 175, 55, 0.25);
+    /* === 8-BALL BILARD 1v1 === */
+    .pool-modal-box {
+      width: 860px !important;
+      max-width: 96vw !important;
+      padding: 16px 20px !important;
     }
-
-    #hallCanvas {
-      width: 100%;
-      height: auto;
-      display: block;
-    }
-
-    .hall-hud-top {
-      position: absolute;
-      top: 12px;
-      left: 14px;
-      right: 14px;
+    .pool-hud {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      pointer-events: none;
-    }
-
-    .hall-pill {
-      background: rgba(8, 6, 16, 0.82);
-      border: 1.5px solid rgba(212, 175, 55, 0.65);
-      color: var(--gold-bright);
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 12px;
+      background: rgba(0, 0, 0, 0.55);
+      border: 1.5px solid rgba(212, 175, 55, 0.45);
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 13px;
       font-weight: 800;
-      letter-spacing: 0.8px;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65);
     }
-
-    .hall-interact-bar {
-      position: absolute;
-      bottom: 16px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: linear-gradient(180deg, rgba(16, 46, 30, 0.96), rgba(6, 18, 12, 0.98));
-      border: 2px solid var(--gold-bright);
-      border-radius: 999px;
-      padding: 8px 18px;
+    .pool-player-tag { display: flex; align-items: center; gap: 8px; }
+    .pool-player-tag.active-turn { color: #4cff88; text-shadow: 0 0 10px rgba(76, 255, 136, 0.5); }
+    #poolCanvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 14px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.85);
+      cursor: crosshair;
+      touch-action: none;
+    }
+    .pool-power-wrap {
       display: flex;
       align-items: center;
-      gap: 12px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85), 0 0 20px rgba(252, 227, 151, 0.4);
-      z-index: 5;
-      transition: opacity 0.2s ease, transform 0.2s ease;
+      gap: 10px;
+      font-size: 12px;
+      color: #cbb98c;
+      font-weight: 800;
+    }
+    .pool-power-bg {
+      flex: 1;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .pool-power-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #4cff88, #fce397, #ff3d00);
+      transition: width 0.05s linear;
     }
 
-    .hall-interact-bar.hidden-prompt {
-      opacity: 0;
+    /* === ANIMACJA WYGRANEJ I SALDA === */
+    .balance-float-win {
+      position: fixed;
+      z-index: 99500;
       pointer-events: none;
-      transform: translate(-50%, 14px);
+      font-family: 'Consolas', monospace;
+      font-weight: 900;
+      font-size: 20px;
+      color: #4cff88;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9), 0 0 14px rgba(76, 255, 136, 0.75);
+      animation: floatWinUp 1.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes floatWinUp {
+      0%   { opacity: 0; transform: translate(-50%, 10px) scale(0.7); }
+      20%  { opacity: 1; transform: translate(-50%, -8px) scale(1.18); }
+      100% { opacity: 0; transform: translate(-50%, -56px) scale(0.95); }
+    }
+
+    .balance-coin-fly {
+      position: fixed;
+      z-index: 99400;
+      pointer-events: none;
+      font-size: 18px;
+      animation: coinBurst 0.95s ease-out forwards;
+    }
+    @keyframes coinBurst {
+      0%   { opacity: 1; transform: translate(0, 0) scale(0.6) rotate(0deg); }
+      100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.15) rotate(240deg); }
+    }
+
+    .balance-pulse-flash {
+      animation: balPulse 0.65s ease;
+    }
+    @keyframes balPulse {
+      0%   { box-shadow: 0 0 0 rgba(76, 255, 136, 0); transform: scale(1); }
+      40%  { box-shadow: 0 0 24px rgba(76, 255, 136, 0.85); transform: scale(1.07); }
+      100% { box-shadow: 0 0 0 rgba(76, 255, 136, 0); transform: scale(1); }
+    }
+
+    /* === DYMKI KRUPIERA W BLACKJACKU === */
+    .bj-dealer-speech {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(165deg, rgba(20, 48, 32, 0.95), rgba(8, 20, 13, 0.98));
+      border: 2px solid var(--gold);
+      border-radius: 16px;
+      padding: 8px 16px;
+      margin: 0 auto 10px;
+      max-width: 520px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #fff6d6;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.7);
+      position: relative;
+      animation: dealerPop 0.28s ease;
+    }
+    .bj-dealer-speech .dealer-badge {
+      background: linear-gradient(180deg, #fce397, #d4af37);
+      color: #161002;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    @keyframes dealerPop {
+      0%   { opacity: 0; transform: translateY(-6px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* === PRZYCISK 1v1 Z BOTEM === */
+    .pvp-bot-btn {
+      background: linear-gradient(180deg, #334155, #1e293b) !important;
+      border: 1.5px solid #38bdf8 !important;
+      color: #e0f2fe !important;
+    }
+    .pvp-bot-btn:hover {
+      background: linear-gradient(180deg, #475569, #1e293b) !important;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.45) !important;
     }
 
 
@@ -8114,7 +8344,8 @@ window.veloraActiveParty = party;
 
         // Przychodzące wyzwanie
         socket.on('pvp:incoming', ({ matchId, fromNick, game, bet }) => {
-          const names = { coinflip: 'Coinflip', rps: 'Papier Kamień Nożyce', ttt: 'Kółko i Krzyżyk' };
+          const names = { coinflip: 'Coinflip', rps: 'Papier Kamień Nożyce', ttt: 'Kółko i Krzyżyk', pool: '8-Ball Bilard' };
+
           pvpPopup.innerHTML = `
             <div style="font-weight:900; color:#fce397; font-size:14px;">⚔️ Wyzwanie 1v1!</div>
             <div style="font-size:13px; color:#fff;"><strong>${fromNick}</strong> wyzywa Cię w <strong>${names[game]}</strong> o <strong>${bet} $</strong>!</div>
@@ -8247,505 +8478,1610 @@ window.veloraActiveParty = party;
       }, 300);
     })();
 
+      // ==========================================
+    // 26. SYSTEM XP/RANG, SKLEP VIP, 10 SKRZYNEK CS, PRZELEWY I HISTORIA GIER
     // ==========================================
-    // 26. SALA KASYNA 3D (THREE.JS + MULTIPLAYER + NEONY)
-    // ==========================================
-    (function initCasinoHall3D() {
+    (function initVeloraEconomyAndCases() {
       const tabsBar = document.querySelector('.menu-tabs');
-      if (!tabsBar) return;
+      const gamesGrid = document.querySelector('#menuView .games-grid');
+      const earnContainer = document.getElementById('earnContainer');
+      const pvpContainer = document.getElementById('pvpContainer');
+      if (!tabsBar || !gamesGrid) return;
 
-      // 1. Przycisk zakładki "🏛️ Sala Kasyna" w Menu Głównym
-      const hallTabBtn = document.createElement('button');
-      hallTabBtn.className = 'menu-tab-btn';
-      hallTabBtn.id = 'tabHallBtn';
-      hallTabBtn.textContent = '🏛️ Sala Kasyna 3D';
-      tabsBar.appendChild(hallTabBtn);
-
-      // 2. Widok Sali Kasyna 3D
-      const hallSection = document.createElement('section');
-      hallSection.id = 'hallView';
-      hallSection.className = 'view-hidden';
-      hallSection.innerHTML = `
-        <div class="hall-stage-wrap" id="hall3DContainer" style="height: 580px;">
-          <div class="hall-hud-top">
-            <span class="hall-pill">🕹️ WASD / Strzałki: Chodzenie • [E] Zagraj przy stole</span>
-            <span class="hall-pill" id="hallOnlineCount">👥 W sali: 1</span>
-          </div>
-          <div class="hall-interact-bar hidden-prompt" id="hallInteractBar">
-            <span id="hallInteractLabel" style="font-weight:800; color:#fce397; font-size:13.5px;">Stoisko</span>
-            <button class="action-btn spin-btn" id="hallEnterGameBtn" style="padding:7px 16px; font-size:12px;">[E] Zagraj</button>
-          </div>
-        </div>
-      `;
-      document.body.appendChild(hallSection);
-      if (typeof views !== 'undefined') views.hall = hallSection;
-
-      const container = document.getElementById('hall3DContainer');
-      const onlineCountEl = document.getElementById('hallOnlineCount');
-      const interactBar = document.getElementById('hallInteractBar');
-      const interactLabel = document.getElementById('hallInteractLabel');
-      const enterGameBtn = document.getElementById('hallEnterGameBtn');
-
-      // Stanowiska wszystkich 10 gier (współrzędne 3D X, Z)
-      const STATIONS = [
-        { view: 'slots',     name: 'Automaty 777',       icon: '🎰', x: -13, z: -7.5, w: 5.5, d: 2.6, type: 'slots',    color: 0xff2a9d },
-        { view: 'roulette',  name: 'Europejska Ruletka', icon: '🎡', x: -4,  z: -7.0, w: 5.2, d: 3.0, type: 'roulette', color: 0x16a34a },
-        { view: 'blackjack', name: 'Blackjack VIP',      icon: '🃏', x: 5,   z: -7.0, w: 4.8, d: 3.0, type: 'blackjack',color: 0x0d7a3e },
-        { view: 'fortune',   name: 'Koło Fortuny',       icon: '🎯', x: 13.5,z: -7.0, w: 3.4, d: 2.6, type: 'fortune',  color: 0xd4af37 },
-
-        { view: 'plinko',    name: 'Plinko 3D',          icon: '🔺', x: -14, z: 0.5,  w: 3.6, d: 3.2, type: 'cabinet',  color: 0x00d2ff },
-        { view: 'crash',     name: 'Crash Multiplayer',  icon: '🚀', x: 14,  z: 0.5,  w: 3.6, d: 3.2, type: 'cabinet',  color: 0xff3b3b },
-
-        { view: 'dice',      name: 'Dice 0–100',         icon: '🎲', x: -12, z: 7.5,  w: 4.2, d: 2.8, type: 'dice',     color: 0x4f46e5 },
-        { view: 'mines',     name: 'Mines VIP',          icon: '💣', x: -4,  z: 7.5,  w: 4.0, d: 2.6, type: 'cabinet',  color: 0x22c55e },
-        { view: 'scratch',   name: 'Zdrapki VIP',        icon: '🎫', x: 4,   z: 7.5,  w: 4.0, d: 2.6, type: 'cabinet',  color: 0xf59e0b },
-        { view: 'chicken',   name: 'Chicken Road',       icon: '🐔', x: 12,  z: 7.5,  w: 4.0, d: 2.6, type: 'cabinet',  color: 0xf97316 }
+      // ------------------------------------------
+      // A. DANE: RANGI, TYTUŁY VIP I 10 SKRZYNEK CS
+      // ------------------------------------------
+      const RANKS = [
+        { lvl: 1, name: 'Brąz',           minXp: 0,     bonusPct: 0,  perk: 'Startowa ranga gracza' },
+        { lvl: 2, name: 'Srebro',         minXp: 250,   bonusPct: 3,  perk: '+3% bonusu do każdej wygranej' },
+        { lvl: 3, name: 'Złoto',          minXp: 800,   bonusPct: 6,  perk: '+6% bonusu do każdej wygranej' },
+        { lvl: 4, name: 'Platyna',        minXp: 2000,  bonusPct: 10, perk: '+10% bonusu do każdej wygranej' },
+        { lvl: 5, name: 'Diament',        minXp: 5000,  bonusPct: 15, perk: '+15% bonusu do każdej wygranej' },
+        { lvl: 6, name: 'Legenda Velora', minXp: 12000, bonusPct: 22, perk: '+22% bonusu do każdej wygranej' }
       ];
 
-      let inHall = false;
-      let threeReady = false;
-      let scene, camera, renderer;
-      let myMesh = null;
-      const remoteMeshes = new Map();
-      const animatedProps = [];
-      const myPlayer = { x: 0, z: 1.5, rotY: 0, walkTick: 0 };
-      const keys = {};
-      let nearestStation = null;
-      let lastEmitTime = 0;
+      const VIP_TITLES = [
+        { id: 'vip',       label: '[VIP]',       cls: 't-gold',    price: 1500,  desc: 'Klasyczny złoty tag VIP' },
+        { id: 'cyber',     label: '[CYBER]',     cls: 't-neon',    price: 3500,  desc: 'Pulsujący neonowy blask' },
+        { id: 'shark',     label: '[REKIN]',     cls: 't-fire',    price: 7500,  desc: 'Ognisty tag z iskrami' },
+        { id: 'diamond',   label: '[DIAMENT]',   cls: 't-diamond', price: 15000, desc: 'Diamentowy połysk z gwiazdką' },
+        { id: 'billion',   label: '[MILIARDER]', cls: 't-mythic',  price: 35000, desc: 'Tęczowy tag Mythic z efektami' },
+        { id: 'case_king', label: '[KRÓL CS]',   cls: 't-mythic',  price: 0,     desc: 'Rzadki drop ze Skrzynek!' }
+      ];
 
-      // Ładowanie biblioteki Three.js z CDN
-      function loadThree(cb) {
-        if (window.THREE) return cb();
-        const s = document.createElement('script');
-        s.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
-        s.onload = cb;
-        document.head.appendChild(s);
-      }
+      const CASES_LIST = [
+        { id: 'c1',  name: 'Skrzynka Startowa',   icon: '📦', price: 50,    mult: 1 },
+        { id: 'c2',  name: 'Uliczna Kasa',        icon: '💼', price: 150,   mult: 3 },
+        { id: 'c3',  name: 'Złota Sztabka',       icon: '🪙', price: 350,   mult: 7 },
+        { id: 'c4',  name: 'Neon Night',          icon: '🌆', price: 750,   mult: 15 },
+        { id: 'c5',  name: 'Szmaragdowy Sejf',    icon: '💚', price: 1500,  mult: 30 },
+        { id: 'c6',  name: 'Królewski Skarbiec',  icon: '👑', price: 3000,  mult: 60 },
+        { id: 'c7',  name: 'Diamentowa Kolekcja', icon: '💎', price: 6000,  mult: 120 },
+        { id: 'c8',  name: 'Smocza Skrzynia',     icon: '🐉', price: 12000, mult: 240 },
+        { id: 'c9',  name: 'Kosmiczny Jackpot',   icon: '🌌', price: 25000, mult: 500 },
+        { id: 'c10', name: 'Velora Mythic VIP',   icon: '🔥', price: 50000, mult: 1000 }
+      ];
 
-      // Generowanie tekstury fioletowego dywanu w romby (jak na zdjęciu)
-      function createCarpetTexture() {
-        const c = document.createElement('canvas');
-        c.width = 128; c.height = 128;
-        const g = c.getContext('2d');
-        g.fillStyle = '#3b1566';
-        g.fillRect(0, 0, 128, 128);
-        g.strokeStyle = '#572294';
-        g.lineWidth = 3;
-        g.beginPath();
-        g.moveTo(64, 0); g.lineTo(128, 64); g.lineTo(64, 128); g.lineTo(0, 64); g.closePath();
-        g.stroke();
-        g.strokeStyle = 'rgba(212, 175, 55, 0.22)';
-        g.lineWidth = 1.5;
-        g.strokeRect(18, 18, 92, 92);
-        const tex = new THREE.CanvasTexture(c);
-        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-        tex.repeat.set(16, 11);
-        return tex;
-      }
-
-      // Etykieta 3D (podpis stołu lub nick gracza)
-      function createLabelSprite(text, bg = 'rgba(10,6,20,0.82)', fg = '#fce397') {
-        const c = document.createElement('canvas');
-        c.width = 256; c.height = 64;
-        const g = c.getContext('2d');
-        g.fillStyle = bg;
-        g.beginPath(); g.roundRect(8, 10, 240, 44, 16); g.fill();
-        g.strokeStyle = '#d4af37'; g.lineWidth = 3; g.stroke();
-        g.fillStyle = fg;
-        g.font = 'bold 22px Segoe UI';
-        g.textAlign = 'center'; g.textBaseline = 'middle';
-        g.fillText(text, 128, 33);
-        const tex = new THREE.CanvasTexture(c);
-        const mat = new THREE.SpriteMaterial({ map: tex, transparent: true });
-        const sp = new THREE.Sprite(mat);
-        sp.scale.set(4.2, 1.05, 1);
-        return sp;
-      }
-
-      // Budowanie postaci 3D
-      function createCharacter3D(nick, avatar, isMe) {
-        const group = new THREE.Group();
-        const suitColor = isMe ? 0xd4af37 : 0x00d2ff;
-
-        // Nogi
-        const legGeo = new THREE.BoxGeometry(0.28, 0.75, 0.28);
-        const legMat = new THREE.MeshStandardMaterial({ color: 0x181820 });
-        const leftLeg = new THREE.Mesh(legGeo, legMat); leftLeg.position.set(-0.2, 0.38, 0); leftLeg.castShadow = true;
-        const rightLeg = new THREE.Mesh(legGeo, legMat); rightLeg.position.set(0.2, 0.38, 0); rightLeg.castShadow = true;
-        group.add(leftLeg, rightLeg);
-
-        // Tułów
-        const body = new THREE.Mesh(
-          new THREE.BoxGeometry(0.85, 1.0, 0.5),
-          new THREE.MeshStandardMaterial({ color: suitColor, roughness: 0.4, metalness: 0.3 })
-        );
-        body.position.y = 1.25; body.castShadow = true;
-        group.add(body);
-
-        // Głowa
-        const head = new THREE.Mesh(
-          new THREE.SphereGeometry(0.38, 16, 16),
-          new THREE.MeshStandardMaterial({ color: 0xf5cfa0, roughness: 0.5 })
-        );
-        head.position.y = 2.08; head.castShadow = true;
-        group.add(head);
-
-        // Podpis z nickiem i awatarem nad głową
-        const label = createLabelSprite(`${avatar || '🎩'} ${nick}`, isMe ? 'rgba(20,45,30,0.9)' : 'rgba(12,16,32,0.85)', isMe ? '#fce397' : '#ffffff');
-        label.position.y = 3.05;
-        label.scale.set(3.4, 0.85, 1);
-        group.add(label);
-
-        group.userData = { leftLeg, rightLeg };
-        return group;
-      }
-
-      // Dekoracja: donica z rośliną
-      function addPlant(x, z) {
-        const g = new THREE.Group();
-        const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.38, 0.9, 10), new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.5 }));
-        pot.position.y = 0.45; pot.castShadow = true;
-        const leaves = new THREE.Mesh(new THREE.DodecahedronGeometry(0.85, 0), new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.8 }));
-        leaves.position.y = 1.4; leaves.castShadow = true;
-        g.add(pot, leaves);
-        g.position.set(x, 0, z);
-        scene.add(g);
-      }
-
-      // Dekoracja: wielkie czerwone kości kasynowe (jak na zdjęciu)
-      function addGiantDice(x, z) {
-        const g = new THREE.Group();
-        const mat = new THREE.MeshStandardMaterial({ color: 0xd32f2f, roughness: 0.25, metalness: 0.2 });
-        const d1 = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.4, 1.4), mat);
-        d1.position.y = 0.7; d1.rotation.y = 0.4; d1.castShadow = true;
-        const d2 = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.15, 1.15), mat);
-        d2.position.set(0.1, 1.95, 0); d2.rotation.set(0.3, 0.8, 0.2); d2.castShadow = true;
-        g.add(d1, d2);
-        g.position.set(x, 0, z);
-        scene.add(g);
-        animatedProps.push({ mesh: d2, speed: 0.015 });
-      }
-
-      function initThreeScene() {
-        if (threeReady) return;
-        threeReady = true;
-
-        scene = new THREE.Scene();
-        scene.background = new THREE.Color(0x0d0618);
-        scene.fog = new THREE.Fog(0x0d0618, 32, 68);
-
-        const w = container.clientWidth || 980;
-        const h = container.clientHeight || 580;
-        camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 120);
-        camera.position.set(0, 22, 24);
-
-        renderer = new THREE.WebGLRenderer({ antialias: true });
-        renderer.setSize(w, h);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        renderer.shadowMap.enabled = true;
-        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-        container.insertBefore(renderer.domElement, container.firstChild);
-
-        // Światła (klimat ciemnego neonowego kasyna)
-        scene.add(new THREE.AmbientLight(0x8a6bbd, 0.75));
-        const dirLight = new THREE.DirectionalLight(0xfff3d1, 0.95);
-        dirLight.position.set(14, 28, 16);
-        dirLight.castShadow = true;
-        dirLight.shadow.mapSize.width = 1024;
-        dirLight.shadow.mapSize.height = 1024;
-        scene.add(dirLight);
-
-        // Kolorowe światła neonowe rzucające poświatę na dywan
-        const neonColors = [
-          { c: 0xff2a9d, x: -13, z: -6 },
-          { c: 0x00d2ff, x: -13, z: 2 },
-          { c: 0x22c55e, x: 0,   z: -6 },
-          { c: 0xf59e0b, x: 13,  z: 2 }
+      function buildCasePool(c) {
+        const m = c.mult;
+        return [
+          { type: 'cash',  name: `${25 * m} $`,         icon: '💵', value: 25 * m,   rarity: 'common',    weight: 36 },
+          { type: 'item',  name: 'Srebrny Żeton',       icon: '🔘', value: 45 * m,   rarity: 'common',    weight: 26 },
+          { type: 'item',  name: 'Złoty Zegarek',       icon: '⌚', value: 95 * m,   rarity: 'rare',      weight: 18 },
+          { type: 'cash',  name: `${160 * m} $`,        icon: '💰', value: 160 * m,  rarity: 'epic',      weight: 11 },
+          { type: 'item',  name: 'Sztabka Złota VIP',   icon: '🏆', value: 320 * m,  rarity: 'legendary', weight: 6 },
+          { type: 'item',  name: 'Krwawy Diament',      icon: '💎', value: 750 * m,  rarity: 'mythic',    weight: 2.2 },
+          { type: 'title', name: 'Tytuł [KRÓL CS]',     icon: '👑', value: 500 * m,  rarity: 'mythic',    weight: 0.8, titleId: 'case_king' }
         ];
-        neonColors.forEach(n => {
-          const pl = new THREE.PointLight(n.c, 1.35, 18);
-          pl.position.set(n.x, 4.5, n.z);
-          scene.add(pl);
+      }
+
+      // Stan zapisywany w localStorage
+      let eco = (() => {
+        try {
+          const raw = localStorage.getItem('velora_eco_v1');
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return { xp: 0, ownedTitles: [], activeTitle: null, inventory: [], history: [] };
+      })();
+
+      function saveEco() {
+        localStorage.setItem('velora_eco_v1', JSON.stringify(eco));
+        renderRankAndHistoryInProfile();
+        renderHeaderTitle();
+        syncEcoToServer();
+      }
+
+      function getCurrentRank() {
+        let cur = RANKS[0];
+        for (const r of RANKS) if (eco.xp >= r.minXp) cur = r;
+        const next = RANKS.find(r => r.minXp > cur.minXp) || null;
+        return { cur, next };
+      }
+
+      function renderTitleBadgeHTML(titleId) {
+        if (!titleId) return '';
+        const t = VIP_TITLES.find(x => x.id === titleId);
+        if (!t) return '';
+        return `<span class="vip-tag ${t.cls}">${t.label}</span>`;
+      }
+
+      function renderHeaderTitle() {
+        const nickEl = document.getElementById('headerNick');
+        if (!nickEl) return;
+        const baseNick = playerProfile.nick || 'Gracz';
+        nickEl.innerHTML = `${renderTitleBadgeHTML(eco.activeTitle)}${baseNick}`;
+      }
+
+      function syncEcoToServer() {
+        if (!window.veloraSocket) return;
+        const { cur } = getCurrentRank();
+        window.veloraSocket.emit('user:sync_stats', {
+          nick: playerProfile.nick || 'Gracz',
+          balance: balance,
+          biggestWin: (playerProfile.stats && playerProfile.stats.biggestWin) || 0,
+          title: eco.activeTitle,
+          rank: cur.name
         });
+      }
 
-        // Podłoga (fioletowy dywan)
-        const floor = new THREE.Mesh(
-          new THREE.PlaneGeometry(42, 26),
-          new THREE.MeshStandardMaterial({ map: createCarpetTexture(), roughness: 0.85 })
-        );
-        floor.rotation.x = -Math.PI / 2;
-        floor.receiveShadow = true;
-        scene.add(floor);
-
-        // Ściany tylna i boczne (z neonową złotą listwą)
-        const wallMat = new THREE.MeshStandardMaterial({ color: 0x1e0e36, roughness: 0.7 });
-        const trimMat = new THREE.MeshBasicMaterial({ color: 0xd4af37 });
-
-        const backWall = new THREE.Mesh(new THREE.BoxGeometry(42, 5.5, 0.8), wallMat);
-        backWall.position.set(0, 2.75, -13); scene.add(backWall);
-        const backTrim = new THREE.Mesh(new THREE.BoxGeometry(42, 0.22, 0.9), trimMat);
-        backTrim.position.set(0, 5.2, -12.95); scene.add(backTrim);
-
-        const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.8, 5.5, 26), wallMat);
-        leftWall.position.set(-21, 2.75, 0); scene.add(leftWall);
-        const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.8, 5.5, 26), wallMat);
-        rightWall.position.set(21, 2.75, 0); scene.add(rightWall);
-
-        // Budowanie 10 stanowisk gier 3D
-        STATIONS.forEach(s => {
-          const group = new THREE.Group();
-          group.position.set(s.x, 0, s.z);
-
-          if (s.type === 'slots') {
-            // Rząd 4 świecących automatów 777
-            for (let i = -1.5; i <= 1.5; i += 1) {
-              const cab = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.5, 1.3), new THREE.MeshStandardMaterial({ color: 0x22162b, metalness: 0.4 }));
-              cab.position.set(i * 1.3, 1.25, 0); cab.castShadow = true;
-              const screen = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.9, 0.1), new THREE.MeshBasicMaterial({ color: s.color }));
-              screen.position.set(i * 1.3, 1.6, 0.66);
-              group.add(cab, screen);
-            }
-          } else if (s.type === 'roulette' || s.type === 'blackjack') {
-            // Stół kasynowy z zielonym suknem i złotą ramą
-            const base = new THREE.Mesh(new THREE.BoxGeometry(s.w, 1.1, s.d), new THREE.MeshStandardMaterial({ color: 0x3a1808, roughness: 0.5 }));
-            base.position.y = 0.55; base.castShadow = true;
-            const felt = new THREE.Mesh(new THREE.BoxGeometry(s.w - 0.35, 0.12, s.d - 0.35), new THREE.MeshStandardMaterial({ color: s.color, roughness: 0.9 }));
-            felt.position.y = 1.15;
-            group.add(base, felt);
-
-            if (s.type === 'roulette') {
-              const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 0.25, 20), new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.7 }));
-              wheel.position.set(-1.3, 1.28, 0);
-              group.add(wheel);
-              animatedProps.push({ mesh: wheel, speed: 0.03 });
-            }
-          } else if (s.type === 'fortune') {
-            const stand = new THREE.Mesh(new THREE.BoxGeometry(0.7, 2.2, 0.7), new THREE.MeshStandardMaterial({ color: 0x2b1206 }));
-            stand.position.y = 1.1;
-            const wheel = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.35, 0.2, 16), new THREE.MeshStandardMaterial({ color: 0xd4af37, emissive: 0x5c3d00, metalness: 0.5 }));
-            wheel.rotation.x = Math.PI / 2; wheel.position.y = 2.4;
-            group.add(stand, wheel);
-            animatedProps.push({ mesh: wheel, axis: 'z', speed: 0.025 });
-          } else {
-            // Neonowe stoisko / automat arkadowy
-            const body = new THREE.Mesh(new THREE.BoxGeometry(s.w * 0.75, 2.2, s.d * 0.75), new THREE.MeshStandardMaterial({ color: 0x1b1d2b, metalness: 0.4 }));
-            body.position.y = 1.1; body.castShadow = true;
-            const glow = new THREE.Mesh(new THREE.BoxGeometry(s.w * 0.65, 0.95, s.d * 0.78), new THREE.MeshBasicMaterial({ color: s.color }));
-            glow.position.y = 1.45;
-            group.add(body, glow);
+      // ------------------------------------------
+      // B. PODPIĘCIE XP, PERKÓW I HISTORII POD GRY
+      // ------------------------------------------
+      const origRecord = window.recordGameStat;
+      window.recordGameStat = function(wagered, wonAmount) {
+        if (typeof origRecord === 'function') origRecord(wagered, wonAmount);
+        const { cur } = getCurrentRank();
+        // Perk za rangę: dodatkowy procent do wygranej!
+        let perkBonus = 0;
+        if (wonAmount > wagered && cur.bonusPct > 0) {
+          perkBonus = Math.round((wonAmount - wagered) * (cur.bonusPct / 100));
+          if (perkBonus > 0) {
+            balance += perkBonus;
+            if (typeof updateSharedUI === 'function') updateSharedUI();
           }
-
-          const label = createLabelSprite(`${s.icon} ${s.name}`);
-          label.position.y = 3.5;
-          group.add(label);
-          scene.add(group);
-        });
-
-        // Dekoracje
-        addPlant(-18.5, -10.5);
-        addPlant(18.5, -10.5);
-        addPlant(-18.5, 10.5);
-        addPlant(18.5, 10.5);
-        addGiantDice(9.2, -10.5);
-        addGiantDice(-8.5, 10.2);
-
-        // Twoja postać 3D
-        myMesh = createCharacter3D(playerProfile.nick || 'Ty', playerProfile.avatarType === 'emoji' ? playerProfile.avatarValue : '🎩', true);
-        myMesh.position.set(myPlayer.x, 0, myPlayer.z);
-        scene.add(myMesh);
-
-        window.addEventListener('resize', () => {
-          if (!renderer || !camera || !inHall) return;
-          const nw = container.clientWidth || 980;
-          const nh = container.clientHeight || 580;
-          camera.aspect = nw / nh;
-          camera.updateProjectionMatrix();
-          renderer.setSize(nw, nh);
-        });
-      }
-
-      // Konwersja współrzędnych 3D <-> serwer (kompatybilna z Twoim server.js)
-      const toServerX = (wx) => Math.round(490 + wx * 22);
-      const toServerY = (wz) => Math.round(290 + wz * 22);
-      const fromServerX = (sx) => (sx - 490) / 22;
-      const fromServerZ = (sy) => (sy - 290) / 22;
-
-      function enterHall() {
-        if (typeof switchView === 'function') {
-          switchView('hall');
-          const brand = document.getElementById('headerBrand');
-          if (brand) brand.textContent = '♦ Sala Kasyna 3D';
         }
-        inHall = true;
-        loadThree(() => {
-          initThreeScene();
-          if (window.veloraSocket) {
-            window.veloraSocket.emit('hall:join', {
-              nick: playerProfile.nick || 'Gracz',
-              avatar: playerProfile.avatarType === 'emoji' ? playerProfile.avatarValue : '🎩',
-              x: toServerX(myPlayer.x),
-              y: toServerY(myPlayer.z)
-            });
-          }
+        // Zdobywanie XP
+        const gainedXp = Math.max(5, Math.floor((wagered || 10) * 0.25));
+        eco.xp += gainedXp;
+
+        // Zapis do historii ostatnich gier
+        const viewNames = {
+          roulette: 'Ruletka', slots: 'Automaty 777', blackjack: 'Blackjack',
+          plinko: 'Plinko 3D', dice: 'Dice', crash: 'Crash',
+          scratch: 'Zdrapki', mines: 'Mines', chicken: 'Chicken Road'
+        };
+        const now = new Date();
+        const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        eco.history.unshift({
+          game: viewNames[currentView] || 'Kasyno',
+          bet: wagered,
+          win: wonAmount + perkBonus,
+          time: timeStr
         });
+        if (eco.history.length > 20) eco.history.pop();
+        saveEco();
+      };
+
+      // ------------------------------------------
+      // C. RANGA, XP I HISTORIA GIER W PROFILU
+      // ------------------------------------------
+      const profileModalBody = document.querySelector('#profileModal .casino-modal');
+      const xpSection = document.createElement('div');
+      xpSection.className = 'xp-box';
+      xpSection.id = 'profileXpBox';
+
+      const histSection = document.createElement('div');
+      histSection.className = 'setting-row';
+      histSection.innerHTML = `
+        <label style="font-size:12px; font-weight:700; text-transform:uppercase; color:#cbb98c;">📜 Historia ostatnich gier</label>
+        <div class="history-table-list" id="profileGameHistoryList"></div>
+      `;
+      if (profileModalBody) {
+        profileModalBody.appendChild(xpSection);
+        profileModalBody.appendChild(histSection);
       }
 
-      function leaveHall() {
-        if (!inHall) return;
-        inHall = false;
-        if (window.veloraSocket) window.veloraSocket.emit('hall:leave');
-      }
+      function renderRankAndHistoryInProfile() {
+        const { cur, next } = getCurrentRank();
+        const pct = next ? Math.min(100, Math.round(((eco.xp - cur.minXp) / (next.minXp - cur.minXp)) * 100)) : 100;
+        xpSection.innerHTML = `
+          <div class="xp-top">
+            <span style="color:#fce397;">🏅 Ranga: ${cur.name} (Lvl ${cur.lvl})</span>
+            <span style="color:#cbb98c;">${eco.xp} ${next ? '/ ' + next.minXp : ''} XP</span>
+          </div>
+          <div class="xp-bar-bg"><div class="xp-bar-fill" style="width:${pct}%"></div></div>
+          <div class="xp-perk-note">✨ Aktywny perk: ${cur.perk}</div>
+        `;
 
-      hallTabBtn.addEventListener('click', enterHall);
-      const backBtn = document.getElementById('backToMenuBtn');
-      if (backBtn) backBtn.addEventListener('click', leaveHall);
-
-      function openNearestGame() {
-        if (!nearestStation || !inHall) return;
-        const targetView = nearestStation.view;
-        const targetName = nearestStation.name;
-        leaveHall();
-        if (typeof switchView === 'function') {
-          switchView(targetView);
-          const brand = document.getElementById('headerBrand');
-          if (brand) brand.textContent = `♦ ${targetName}`;
+        const hList = document.getElementById('profileGameHistoryList');
+        if (!hList) return;
+        if (!eco.history || eco.history.length === 0) {
+          hList.innerHTML = '<div style="font-size:12px; color:#9aa0a6; text-align:center;">Brak rozegranych gier.</div>';
+          return;
         }
+        hList.innerHTML = eco.history.map(h => {
+          const diff = h.win - h.bet;
+          const col = diff >= 0 ? '#4cff88' : '#ff6b6b';
+          return `
+            <div class="hist-game-row">
+              <span><strong>${h.game}</strong> <span style="color:#9aa0a6;">(${h.time})</span></span>
+              <span>Stawka: ${h.bet}$</span>
+              <strong style="color:${col};">${diff >= 0 ? '+' + diff : diff} $</strong>
+            </div>
+          `;
+        }).join('');
       }
-      enterGameBtn.addEventListener('click', openNearestGame);
 
-      window.addEventListener('keydown', (e) => {
-        if (!inHall) return;
-        if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
-        const k = e.key.toLowerCase();
-        if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) {
-          keys[k] = true;
-          e.preventDefault();
-        }
-        if ((k === 'e' || k === 'enter') && nearestStation) openNearestGame();
+      // ------------------------------------------
+      // D. ZAKŁADKI: 📦 SKRZYNKI CS ORAZ 💎 SKLEP VIP
+      // ------------------------------------------
+      const tabCasesBtn = document.createElement('button');
+      tabCasesBtn.className = 'menu-tab-btn';
+      tabCasesBtn.textContent = '📦 Skrzynki';
+      tabsBar.appendChild(tabCasesBtn);
+
+      const tabShopBtn = document.createElement('button');
+      tabShopBtn.className = 'menu-tab-btn';
+      tabShopBtn.textContent = '💎 Sklep VIP';
+      tabsBar.appendChild(tabShopBtn);
+
+      const casesContainer = document.createElement('div');
+      casesContainer.id = 'casesContainer';
+      casesContainer.className = 'view-hidden';
+      const anchor = pvpContainer || earnContainer || gamesGrid;
+      anchor.insertAdjacentElement('afterend', casesContainer);
+
+      const shopContainer = document.createElement('div');
+      shopContainer.id = 'shopContainer';
+      shopContainer.className = 'view-hidden';
+      casesContainer.insertAdjacentElement('afterend', shopContainer);
+
+      function hideNewTabs() {
+        tabCasesBtn.classList.remove('active');
+        tabShopBtn.classList.remove('active');
+        casesContainer.classList.add('view-hidden');
+        shopContainer.classList.add('view-hidden');
+      }
+      ['tabGamesBtn', 'tabEarnBtn', 'tabPvpBtn'].forEach(id => {
+        const b = document.getElementById(id);
+        if (b) b.addEventListener('click', hideNewTabs);
       });
-      window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
 
-      // Synchronizacja Multiplayer (inni gracze w 3D)
+      tabCasesBtn.addEventListener('click', () => {
+        document.querySelectorAll('.menu-tab-btn').forEach(b => b.classList.remove('active'));
+        tabCasesBtn.classList.add('active');
+        [gamesGrid, earnContainer, pvpContainer, shopContainer].forEach(el => el && el.classList.add('view-hidden'));
+        casesContainer.classList.remove('view-hidden');
+        renderCasesTab();
+      });
+
+      tabShopBtn.addEventListener('click', () => {
+        document.querySelectorAll('.menu-tab-btn').forEach(b => b.classList.remove('active'));
+        tabShopBtn.classList.add('active');
+        [gamesGrid, earnContainer, pvpContainer, casesContainer].forEach(el => el && el.classList.add('view-hidden'));
+        shopContainer.classList.remove('view-hidden');
+        renderShopTab();
+      });
+
+      // Render Sklepu VIP
+      function renderShopTab() {
+        shopContainer.innerHTML = '';
+        VIP_TITLES.forEach(t => {
+          const owned = eco.ownedTitles.includes(t.id);
+          const equipped = eco.activeTitle === t.id;
+          const card = document.createElement('div');
+          card.className = 'shop-card';
+          card.innerHTML = `
+            <div style="margin:6px 0;">${renderTitleBadgeHTML(t.id)}</div>
+            <h4>${t.label}</h4>
+            <p style="margin:0; font-size:12px; color:#cbb98c;">${t.desc}</p>
+            <button class="action-btn ${owned ? '' : 'spin-btn'}" style="width:100%;" data-shop-tid="${t.id}" ${!owned && t.price === 0 ? 'disabled' : ''}>
+              ${equipped ? '✔ Założony (Zdejmij)' : (owned ? 'Załóż tytuł' : (t.price > 0 ? `Kup (${t.price} $)` : 'Tylko ze Skrzynek'))}
+            </button>
+          `;
+          shopContainer.appendChild(card);
+        });
+
+        shopContainer.querySelectorAll('[data-shop-tid]').forEach(btn => {
+          btn.onclick = () => {
+            const tid = btn.dataset.shopTid;
+            const t = VIP_TITLES.find(x => x.id === tid);
+            if (!t) return;
+            if (eco.ownedTitles.includes(tid)) {
+              eco.activeTitle = (eco.activeTitle === tid) ? null : tid;
+              if (typeof playSoftChipPlace === 'function') playSoftChipPlace(1.2);
+              saveEco();
+              renderShopTab();
+            } else if (t.price > 0) {
+              if (balance < t.price) { if (typeof playLoseSound === 'function') playLoseSound(); return; }
+              balance -= t.price;
+              eco.ownedTitles.push(tid);
+              eco.activeTitle = tid;
+              if (typeof updateSharedUI === 'function') updateSharedUI();
+              if (typeof playWinSound === 'function') playWinSound(true);
+              if (typeof launchConfetti === 'function') launchConfetti(70);
+              saveEco();
+              renderShopTab();
+            }
+          };
+        });
+      }
+
+      // Render 10 Skrzynek CS + Ekwipunek
+      const caseModal = document.createElement('div');
+      caseModal.className = 'modal-overlay view-hidden';
+      caseModal.id = 'csCaseModal';
+      caseModal.innerHTML = `
+        <div class="casino-modal" style="width:620px;">
+          <div class="modal-header">
+            <h3 id="csModalTitle">📦 Otwieranie Skrzynki</h3>
+            <button class="close-modal-btn" id="closeCsModalBtn">✕</button>
+          </div>
+          <div class="cs-roller-wrap">
+            <div class="cs-roller-line"></div>
+            <div class="cs-roller-track" id="csRollerTrack"></div>
+          </div>
+          <div id="csResultText" style="text-align:center; font-weight:800; font-size:15px; color:#fce397; min-height:24px;">Losowanie...</div>
+        </div>
+      `;
+      document.body.appendChild(caseModal);
+      let isCaseRolling = false;
+      document.getElementById('closeCsModalBtn').onclick = () => { if (!isCaseRolling) caseModal.classList.add('view-hidden'); };
+
+      function pickFromPool(pool) {
+        const total = pool.reduce((s, x) => s + x.weight, 0);
+        let r = Math.random() * total;
+        for (const item of pool) { r -= item.weight; if (r <= 0) return item; }
+        return pool[0];
+      }
+
+      function openCsCase(c) {
+        if (isCaseRolling) return;
+        if (balance < c.price) { if (typeof playLoseSound === 'function') playLoseSound(); return; }
+        balance -= c.price;
+        if (typeof updateSharedUI === 'function') updateSharedUI();
+        isCaseRolling = true;
+
+        const pool = buildCasePool(c);
+        const winner = pickFromPool(pool);
+        const winIdx = 38;
+        const track = document.getElementById('csRollerTrack');
+        const resTxt = document.getElementById('csResultText');
+        document.getElementById('csModalTitle').textContent = `${c.icon} ${c.name}`;
+        resTxt.textContent = 'Losowanie przedmiotu...';
+
+        track.style.transition = 'none';
+        track.style.transform = 'translateX(0px)';
+        track.innerHTML = '';
+
+        for (let i = 0; i < 48; i++) {
+          const item = (i === winIdx) ? winner : pickFromPool(pool);
+          const slot = document.createElement('div');
+          slot.className = `cs-item-slot r-${item.rarity}`;
+          slot.innerHTML = `<span style="font-size:30px;">${item.icon}</span><span style="font-size:11px; font-weight:800; color:#fff;">${item.name}</span>`;
+          track.appendChild(slot);
+        }
+
+        caseModal.classList.remove('view-hidden');
+        void track.offsetWidth;
+
+        const slotFullW = 120; // 112px + 8px margin
+        const wrapW = track.parentElement.clientWidth || 560;
+        const jitter = (Math.random() - 0.5) * 60;
+        const targetX = (winIdx * slotFullW + slotFullW / 2) - (wrapW / 2) + jitter;
+
+        track.style.transition = 'transform 4.6s cubic-bezier(0.1, 0.88, 0.16, 1)';
+        track.style.transform = `translateX(${-targetX}px)`;
+
+        let ticks = 0;
+        const tickInt = setInterval(() => {
+          ticks++;
+          if (typeof playWoodFretClick === 'function') playWoodFretClick(0.35);
+          if (ticks > 28) clearInterval(tickInt);
+        }, 135);
+
+        setTimeout(() => {
+          clearInterval(tickInt);
+          isCaseRolling = false;
+          if (winner.type === 'cash') {
+            balance += winner.value;
+            resTxt.innerHTML = `🎉 Wylosowano gotówkę: <strong style="color:#4cff88;">+${winner.value} $</strong>!`;
+          } else if (winner.type === 'title') {
+            if (!eco.ownedTitles.includes(winner.titleId)) {
+              eco.ownedTitles.push(winner.titleId);
+              resTxt.innerHTML = `👑 NIESAMOWITE! Odblokowano rzadki tytuł <strong>${winner.name}</strong>!`;
+            } else {
+              balance += winner.value;
+              resTxt.innerHTML = `👑 Duplikat tytułu — otrzymujesz <strong style="color:#4cff88;">+${winner.value} $</strong>!`;
+            }
+          } else {
+            eco.inventory.push({ id: Date.now() + Math.random(), name: winner.name, icon: winner.icon, value: winner.value });
+            resTxt.innerHTML = `✨ Trafiono: <strong>${winner.icon} ${winner.name}</strong> (wartość: ${winner.value} $) — dodano do Ekwipunku!`;
+          }
+
+          eco.xp += Math.max(10, Math.floor(c.price * 0.2));
+          saveEco();
+          if (typeof updateSharedUI === 'function') updateSharedUI();
+          if (typeof playWinSound === 'function') playWinSound(winner.rarity === 'legendary' || winner.rarity === 'mythic');
+          if (winner.rarity === 'legendary' || winner.rarity === 'mythic') {
+            if (typeof launchConfetti === 'function') launchConfetti(100);
+          }
+          renderCasesTab();
+        }, 4750);
+      }
+
+      function renderCasesTab() {
+        casesContainer.innerHTML = '';
+
+        // Pasek ekwipunku ze skrzynek (przedmioty do sprzedania)
+        const invBar = document.createElement('div');
+        invBar.className = 'inv-bar';
+        const totalInvVal = eco.inventory.reduce((s, x) => s + x.value, 0);
+        invBar.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <strong style="color:#fce397; font-size:14px;">🎒 Twój Ekwipunek (${eco.inventory.length} szt. • wartość: ${totalInvVal} $)</strong>
+            ${eco.inventory.length > 0 ? `<button class="action-btn spin-btn" id="sellAllInvBtn" style="padding:6px 14px; font-size:12px;">Sprzedaj wszystko (+${totalInvVal} $)</button>` : ''}
+          </div>
+          <div class="inv-items-grid" id="invItemsGrid">
+            ${eco.inventory.length === 0 ? '<span style="font-size:12px; color:#9aa0a6;">Otwórz skrzynkę, aby zdobyć przedmioty do sprzedaży!</span>' : ''}
+          </div>
+        `;
+        casesContainer.appendChild(invBar);
+
+        const invGrid = invBar.querySelector('#invItemsGrid');
+        eco.inventory.forEach((item, idx) => {
+          const chip = document.createElement('div');
+          chip.className = 'inv-chip';
+          chip.innerHTML = `<span>${item.icon} ${item.name} (${item.value}$)</span> <button class="action-btn" style="padding:2px 7px; font-size:10px;" data-sell-idx="${idx}">Sprzedaj</button>`;
+          invGrid.appendChild(chip);
+        });
+
+        invGrid.querySelectorAll('[data-sell-idx]').forEach(btn => {
+          btn.onclick = () => {
+            const i = parseInt(btn.dataset.sellIdx, 10);
+            const it = eco.inventory.splice(i, 1)[0];
+            if (it) {
+              balance += it.value;
+              saveEco();
+              if (typeof updateSharedUI === 'function') updateSharedUI();
+              if (typeof playSoftChipPlace === 'function') playSoftChipPlace(1.25);
+              renderCasesTab();
+            }
+          };
+        });
+
+        const sellAllBtn = invBar.querySelector('#sellAllInvBtn');
+        if (sellAllBtn) {
+          sellAllBtn.onclick = () => {
+            balance += totalInvVal;
+            eco.inventory = [];
+            saveEco();
+            if (typeof updateSharedUI === 'function') updateSharedUI();
+            if (typeof playWinSound === 'function') playWinSound(false);
+            renderCasesTab();
+          };
+        }
+
+        // 10 Skrzynek CS
+        CASES_LIST.forEach(c => {
+          const card = document.createElement('div');
+          card.className = 'case-card';
+          card.innerHTML = `
+            <div class="case-icon-big">${c.icon}</div>
+            <h4>${c.name}</h4>
+            <div style="font-size:11.5px; color:#cbb98c;">Drop do <strong style="color:#4cff88;">${750 * c.mult} $</strong> + Tytuł VIP</div>
+            <button class="action-btn spin-btn" style="width:100%;" data-open-case="${c.id}">Otwórz (${c.price} $)</button>
+          `;
+          casesContainer.appendChild(card);
+        });
+
+        casesContainer.querySelectorAll('[data-open-case]').forEach(btn => {
+          btn.onclick = () => {
+            const c = CASES_LIST.find(x => x.id === btn.dataset.openCase);
+            if (c) openCsCase(c);
+          };
+        });
+      }
+
+      // ------------------------------------------
+      // E. PRZELEWY MIĘDZY GRACZAMI ONLINE
+      // ------------------------------------------
+      const topStats = document.querySelector('header .top-stats');
+      const payBtn = document.createElement('button');
+      payBtn.className = 'icon-btn';
+      payBtn.textContent = '💸 Przelej';
+      const partyBtnEl = document.getElementById('openPartyBtn');
+      if (topStats && partyBtnEl) topStats.insertBefore(payBtn, partyBtnEl);
+
+      const payModal = document.createElement('div');
+      payModal.className = 'modal-overlay view-hidden';
+      payModal.id = 'transferModal';
+      payModal.innerHTML = `
+        <div class="casino-modal">
+          <div class="modal-header">
+            <h3>💸 Przelej pieniądze</h3>
+            <button class="close-modal-btn" id="closePayBtn">✕</button>
+          </div>
+          <input type="text" id="payNickInput" class="text-input" placeholder="Nick odbiorcy online..." />
+          <input type="number" id="payAmountInput" class="text-input" min="10" value="100" placeholder="Kwota ($)" />
+          <button class="action-btn spin-btn" id="sendPayBtn" style="width:100%;">Wyślij przelew</button>
+          <div id="payStatusMsg" style="font-size:12.5px; text-align:center; color:#fce397;"></div>
+        </div>
+      `;
+      document.body.appendChild(payModal);
+
+      payBtn.onclick = () => { document.getElementById('payStatusMsg').textContent = ''; payModal.classList.remove('view-hidden'); };
+      document.getElementById('closePayBtn').onclick = () => payModal.classList.add('view-hidden');
+
       const waitSock = setInterval(() => {
         if (!window.veloraSocket) return;
         clearInterval(waitSock);
         const socket = window.veloraSocket;
 
-        socket.on('hall:players', (list) => {
-          onlineCountEl.textContent = `👥 W sali: ${Math.max(1, (list || []).length)}`;
-          if (!scene) return;
-          const activeIds = new Set();
-          (list || []).forEach(p => {
-            if (p.id === socket.id) return;
-            activeIds.add(p.id);
-            if (!remoteMeshes.has(p.id)) {
-              const mesh = createCharacter3D(p.nick, p.avatar, false);
-              mesh.position.set(fromServerX(p.x), 0, fromServerZ(p.y));
-              scene.add(mesh);
-              remoteMeshes.set(p.id, { mesh, tx: fromServerX(p.x), tz: fromServerZ(p.y) });
-            }
-          });
-          for (const [id, obj] of remoteMeshes.entries()) {
-            if (!activeIds.has(id)) { scene.remove(obj.mesh); remoteMeshes.delete(id); }
+        document.getElementById('sendPayBtn').onclick = () => {
+          const targetNick = document.getElementById('payNickInput').value.trim();
+          const amount = parseInt(document.getElementById('payAmountInput').value, 10) || 0;
+          const status = document.getElementById('payStatusMsg');
+          if (targetNick.length < 2) { status.textContent = 'Wpisz nick odbiorcy.'; return; }
+          if (amount < 10 || balance < amount) { status.textContent = 'Nieprawidłowa kwota lub brak środków.'; return; }
+          socket.emit('transfer:send', { targetNick, amount });
+        };
+
+        socket.on('transfer:error', (msg) => {
+          document.getElementById('payStatusMsg').textContent = `⚠ ${msg}`;
+        });
+
+        socket.on('transfer:sent', ({ toNick, amount }) => {
+          balance -= amount;
+          if (typeof updateSharedUI === 'function') updateSharedUI();
+          document.getElementById('payStatusMsg').innerHTML = `<strong style="color:#4cff88;">✅ Wysłano ${amount} $ do ${toNick}!</strong>`;
+          if (typeof playSoftChipPlace === 'function') playSoftChipPlace(1.2);
+        });
+
+        socket.on('transfer:received', ({ fromNick, amount }) => {
+          balance += amount;
+          if (typeof updateSharedUI === 'function') updateSharedUI();
+          if (typeof playWinSound === 'function') playWinSound(false);
+          const tc = document.getElementById('veloraToastContainer');
+          if (tc) {
+            const t = document.createElement('div');
+            t.className = 'velora-toast';
+            t.innerHTML = `<span style="font-size:20px;">💸</span><span>Otrzymano przelew <strong>+${amount} $</strong> od <strong>${fromNick}</strong>!</span>`;
+            tc.appendChild(t);
+            setTimeout(() => { t.classList.add('fade-out'); setTimeout(() => t.remove(), 380); }, 4500);
           }
         });
 
-        socket.on('hall:player_moved', (p) => {
-          if (p.id === socket.id || !scene) return;
-          if (!remoteMeshes.has(p.id)) {
-            const mesh = createCharacter3D(p.nick, p.avatar, false);
-            mesh.position.set(fromServerX(p.x), 0, fromServerZ(p.y));
-            scene.add(mesh);
-            remoteMeshes.set(p.id, { mesh, tx: fromServerX(p.x), tz: fromServerZ(p.y) });
-          } else {
-            const obj = remoteMeshes.get(p.id);
-            obj.tx = fromServerX(p.x);
-            obj.tz = fromServerZ(p.y);
-          }
+        // Pokazuj tytuły VIP na Czacie i w Rankingu
+        socket.on('leaderboard:update', (list) => {
+          const lbListEl = document.getElementById('leaderboardList');
+          if (!lbListEl || !list) return;
+          lbListEl.innerHTML = '';
+          list.forEach((u, idx) => {
+            const medal = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `#${idx + 1}`));
+            const row = document.createElement('div');
+            row.className = 'lb-row' + (idx === 0 ? ' top1' : '');
+            row.innerHTML = `
+              <span><strong>${medal} ${renderTitleBadgeHTML(u.title)}${u.nick}</strong> <span style="font-size:11px; color:#cbb98c;">(${u.rank || 'Brąz'})</span></span>
+              <strong style="color:#4cff88;">${u.balance} $</strong>
+            `;
+            lbListEl.appendChild(row);
+          });
         });
+
+        syncEcoToServer();
       }, 300);
 
-      function collides3D(nx, nz) {
-        if (nx < -19.2 || nx > 19.2 || nz < -11.2 || nz > 11.2) return true;
-        for (const s of STATIONS) {
-          if (Math.abs(nx - s.x) < s.w / 2 + 0.65 && Math.abs(nz - s.z) < s.d / 2 + 0.65) return true;
-        }
-        return false;
-      }
+      renderRankAndHistoryInProfile();
+      renderHeaderTitle();
+    })();
 
-      function animateHall3D(now) {
-        requestAnimationFrame(animateHall3D);
-        if (!inHall || !threeReady) return;
+    // ==========================================
+    // 27. BILARD 8-BALL 1v1 (STYL 8 BALL POOL)
+    // ==========================================
+    (function initPool1v1() {
+      const pvpContainer = document.getElementById('pvpContainer');
+      const pvpModal = document.getElementById('pvpArenaModal');
+      const arenaBox = document.getElementById('pvpArenaBox');
+      if (!pvpContainer || !pvpModal || !arenaBox) return;
 
-        // 1. Ruch Twojej postaci
-        let dx = 0, dz = 0;
-        if (keys['w'] || keys['arrowup']) dz -= 1;
-        if (keys['s'] || keys['arrowdown']) dz += 1;
-        if (keys['a'] || keys['arrowleft']) dx -= 1;
-        if (keys['d'] || keys['arrowright']) dx += 1;
+      // 1. Karta Bilardu w zakładce 1v1
+      const poolCard = document.createElement('div');
+      poolCard.className = 'pvp-card';
+      poolCard.innerHTML = `
+        <div class="pvp-icon-big">🎱</div>
+        <h3>8-Ball Bilard</h3>
+        <p style="margin:0; font-size:12.5px; color:#cbb98c; text-align:center;">Klasyczny bilard 1v1 z linią celowania, pełnymi/połówkami i czarną 8!</p>
+        <input type="text" class="text-input" id="pvpNickPool" placeholder="Nick przeciwnika online..." />
+        <input type="number" class="text-input" id="pvpBetPool" value="100" min="5" placeholder="Stawka ($)" />
+        <button class="action-btn spin-btn" id="sendPoolChallengeBtn">Wyzwij (Bilard)</button>
+      `;
+      pvpContainer.appendChild(poolCard);
 
-        const speed = 0.19;
-        if (dx !== 0 || dz !== 0) {
-          const len = Math.hypot(dx, dz);
-          const nx = myPlayer.x + (dx / len) * speed;
-          const nz = myPlayer.z + (dz / len) * speed;
-          if (!collides3D(nx, myPlayer.z)) myPlayer.x = nx;
-          if (!collides3D(myPlayer.x, nz)) myPlayer.z = nz;
-          myPlayer.rotY = Math.atan2(dx, dz);
-          myPlayer.walkTick += 0.28;
+      const waitSock = setInterval(() => {
+        if (!window.veloraSocket) return;
+        clearInterval(waitSock);
+        const socket = window.veloraSocket;
 
-          if (window.veloraSocket && now - lastEmitTime > 55) {
-            lastEmitTime = now;
-            window.veloraSocket.emit('hall:move', { x: toServerX(myPlayer.x), y: toServerY(myPlayer.z) });
+        document.getElementById('sendPoolChallengeBtn').onclick = () => {
+          const targetNick = document.getElementById('pvpNickPool').value.trim();
+          const bet = parseInt(document.getElementById('pvpBetPool').value, 10) || 100;
+          if (targetNick.length < 2) return;
+          if (balance < bet) return;
+          socket.emit('pvp:challenge', { targetNick, game: 'pool', bet });
+        };
+
+        // Stałe stołu 8-Ball
+        const W = 800, H = 440, RAIL = 38, R = 11.5;
+        const POCKETS = [
+          { x: RAIL + 6, y: RAIL + 6 }, { x: W / 2, y: RAIL - 2 }, { x: W - RAIL - 6, y: RAIL + 6 },
+          { x: RAIL + 6, y: H - RAIL - 6 }, { x: W / 2, y: H - RAIL + 2 }, { x: W - RAIL - 6, y: H - RAIL - 6 }
+        ];
+        const BALL_COLORS = {
+          0: '#ffffff', 1: '#facc15', 2: '#2563eb', 3: '#dc2626', 4: '#7c3aed',
+          5: '#f97316', 6: '#16a34a', 7: '#991b1b', 8: '#111111',
+          9: '#facc15', 10: '#2563eb', 11: '#dc2626', 12: '#7c3aed',
+          13: '#f97316', 14: '#16a34a', 15: '#991b1b'
+        };
+
+        let match = null;
+        let balls = [];
+        let moving = false;
+        let pottedThisTurn = [];
+        let dragging = false;
+        let aimAngle = 0;
+        let power = 0;
+        let mousePos = { x: W / 2, y: H / 2 };
+        let animId = null;
+
+        function createInitialBalls() {
+          const arr = [{ id: 0, x: 210, y: H / 2, vx: 0, vy: 0, potted: false }];
+          const order = [1, 9, 2, 10, 8, 3, 11, 4, 12, 5, 13, 6, 14, 7, 15];
+          let idx = 0;
+          const startX = 560, startY = H / 2;
+          for (let col = 0; col < 5; col++) {
+            for (let row = 0; row <= col; row++) {
+              arr.push({
+                id: order[idx++],
+                x: startX + col * (R * 1.82),
+                y: startY + (row - col / 2) * (R * 2.08),
+                vx: 0, vy: 0, potted: false
+              });
+            }
           }
-        } else {
-          myPlayer.walkTick = 0;
+          return arr;
         }
 
-        if (myMesh) {
-          myMesh.position.set(myPlayer.x, 0, myPlayer.z);
-          myMesh.rotation.y = myPlayer.rotY;
-          const swing = myPlayer.walkTick > 0 ? Math.sin(myPlayer.walkTick) * 0.55 : 0;
-          myMesh.userData.leftLeg.rotation.x = swing;
-          myMesh.userData.rightLeg.rotation.x = -swing;
+        function updatePoolHud(msg) {
+          const p1El = document.getElementById('poolP1Tag');
+          const p2El = document.getElementById('poolP2Tag');
+          const stEl = document.getElementById('poolStatusTxt');
+          if (!p1El || !p2El || !stEl || !match) return;
+
+          const g1 = match.groups[match.p1.id] ? (match.groups[match.p1.id] === 'solids' ? '(Pełne 1-7)' : '(Połówki 9-15)') : '';
+          const g2 = match.groups[match.p2.id] ? (match.groups[match.p2.id] === 'solids' ? '(Pełne 1-7)' : '(Połówki 9-15)') : '';
+          p1El.textContent = `${match.p1.nick} ${g1}`;
+          p2El.textContent = `${match.p2.nick} ${g2}`;
+          p1El.className = 'pool-player-tag' + (match.turn === match.p1.id ? ' active-turn' : '');
+          p2El.className = 'pool-player-tag' + (match.turn === match.p2.id ? ' active-turn' : '');
+
+          if (msg) stEl.textContent = msg;
+          else if (match.winnerId) stEl.textContent = match.winnerId === socket.id ? `🎉 WYGRAŁEŚ +${match.bet * 2} $!` : 'Przegrana!';
+          else if (match.turn === socket.id) stEl.textContent = match.ballInHand ? '✋ FAUL! Kliknij na stole, aby ustawić białą bilę' : '🎯 Twoja kolej — celuj, przytrzymaj LPM i odciągnij kij!';
+          else stEl.textContent = '⏳ Ruch przeciwnika...';
         }
 
-        // Płynne podążanie kamery (kąt izometryczny 3D)
-        camera.position.x += (myPlayer.x * 0.65 - camera.position.x) * 0.06;
-        camera.position.z += (myPlayer.z * 0.55 + 21 - camera.position.z) * 0.06;
-        camera.lookAt(myPlayer.x * 0.55, 0.8, myPlayer.z * 0.45);
+        function finishPoolMatch(winnerId, reason) {
+          match.winnerId = winnerId;
+          const iWon = winnerId === socket.id;
+          if (iWon) {
+            balance += match.bet * 2;
+            if (typeof playWinSound === 'function') playWinSound(true);
+            if (typeof launchConfetti === 'function') launchConfetti(90);
+          } else if (typeof playLoseSound === 'function') {
+            playLoseSound();
+          }
+          if (typeof updateSharedUI === 'function') updateSharedUI();
+          updatePoolHud(`${iWon ? `🎉 WYGRAŁEŚ +${match.bet * 2} $` : 'Przegrana'} (${reason})`);
+          const closeBtn = document.getElementById('poolCloseBtn');
+          if (closeBtn) closeBtn.style.display = 'flex';
+        }
 
-        // Płynny ruch innych graczy
-        remoteMeshes.forEach(obj => {
-          obj.mesh.position.x += (obj.tx - obj.mesh.position.x) * 0.18;
-          obj.mesh.position.z += (obj.tz - obj.mesh.position.z) * 0.18;
+        function evaluateTurnAfterStop() {
+          const shooterId = match.turn;
+          const otherId = shooterId === match.p1.id ? match.p2.id : match.p1.id;
+          const cueBall = balls.find(b => b.id === 0);
+          const scratched = pottedThisTurn.includes(0);
+          const potted8 = pottedThisTurn.includes(8);
+          const nonCue = pottedThisTurn.filter(id => id !== 0 && id !== 8);
+
+          // 1. Wbita czarna 8
+          if (potted8) {
+            const myGroup = match.groups[shooterId];
+            const remaining = myGroup
+              ? balls.filter(b => !b.potted && (myGroup === 'solids' ? (b.id >= 1 && b.id <= 7) : (b.id >= 9 && b.id <= 15))).length
+              : 1;
+            const winId = (!scratched && remaining === 0) ? shooterId : otherId;
+            const reason = winId === shooterId ? 'Wbito czarną 8!' : 'Przedwczesne wbicie 8 lub faul!';
+            socket.emit('pvp:pool_sync', { matchId: match.id, balls, turn: otherId, groups: match.groups, ballInHand: false, winnerId: winId, reason });
+            finishPoolMatch(winId, reason);
+            return;
+          }
+
+          // 2. Przypisanie pełnych / połówek
+          if (!match.groups[shooterId] && nonCue.length > 0 && !scratched) {
+            const isSolid = nonCue[0] <= 7;
+            match.groups[shooterId] = isSolid ? 'solids' : 'stripes';
+            match.groups[otherId] = isSolid ? 'stripes' : 'solids';
+          }
+
+          // 3. Faul (biała w łuzie)
+          let nextTurn = otherId;
+          let ballInHand = false;
+          if (scratched) {
+            cueBall.potted = false;
+            cueBall.x = 210; cueBall.y = H / 2; cueBall.vx = 0; cueBall.vy = 0;
+            ballInHand = true;
+          } else {
+            const myGroup = match.groups[shooterId];
+            const pottedOwn = nonCue.some(id => !myGroup || (myGroup === 'solids' ? id <= 7 : id >= 9));
+            if (pottedOwn) nextTurn = shooterId;
+          }
+
+          match.turn = nextTurn;
+          match.ballInHand = ballInHand;
+          socket.emit('pvp:pool_sync', { matchId: match.id, balls, turn: nextTurn, groups: match.groups, ballInHand, winnerId: null, reason: '' });
+          updatePoolHud();
+        }
+
+        function stepPhysics() {
+          const subSteps = 3;
+          let anyMoving = false;
+          for (let s = 0; s < subSteps; s++) {
+            for (const b of balls) {
+              if (b.potted) continue;
+              b.x += b.vx / subSteps;
+              b.y += b.vy / subSteps;
+
+              // Łuzy
+              for (const p of POCKETS) {
+                if (Math.hypot(b.x - p.x, b.y - p.y) < 19) {
+                  b.potted = true; b.vx = 0; b.vy = 0;
+                  pottedThisTurn.push(b.id);
+                  if (typeof playSoftChipPlace === 'function') playSoftChipPlace(0.8);
+                  break;
+                }
+              }
+              if (b.potted) continue;
+
+              // Odbicia od band
+              if (b.x < RAIL + R) { b.x = RAIL + R; b.vx = -b.vx * 0.85; }
+              if (b.x > W - RAIL - R) { b.x = W - RAIL - R; b.vx = -b.vx * 0.85; }
+              if (b.y < RAIL + R) { b.y = RAIL + R; b.vy = -b.vy * 0.85; }
+              if (b.y > H - RAIL - R) { b.y = H - RAIL - R; b.vy = -b.vy * 0.85; }
+            }
+
+            // Zderzenia bil
+            for (let i = 0; i < balls.length; i++) {
+              for (let j = i + 1; j < balls.length; j++) {
+                const a = balls[i], b = balls[j];
+                if (a.potted || b.potted) continue;
+                const dx = b.x - a.x, dy = b.y - a.y;
+                const dist = Math.hypot(dx, dy);
+                if (dist > 0 && dist < R * 2) {
+                  const nx = dx / dist, ny = dy / dist;
+                  const overlap = R * 2 - dist;
+                  a.x -= nx * overlap * 0.5; a.y -= ny * overlap * 0.5;
+                  b.x += nx * overlap * 0.5; b.y += ny * overlap * 0.5;
+                  const dvx = a.vx - b.vx, dvy = a.vy - b.vy;
+                  const imp = dvx * nx + dvy * ny;
+                  if (imp > 0) {
+                    a.vx -= imp * nx * 0.96; a.vy -= imp * ny * 0.96;
+                    b.vx += imp * nx * 0.96; b.vy += imp * ny * 0.96;
+                  }
+                }
+              }
+            }
+          }
+
+          for (const b of balls) {
+            if (b.potted) continue;
+            b.vx *= 0.986; b.vy *= 0.986;
+            if (Math.hypot(b.vx, b.vy) < 0.08) { b.vx = 0; b.vy = 0; }
+            else anyMoving = true;
+          }
+
+          if (moving && !anyMoving) {
+            moving = false;
+            if (match && match.turn === socket.id && !match.winnerId) {
+              evaluateTurnAfterStop();
+            }
+          }
+        }
+
+        function drawPool(ctx) {
+          // 1. Drewniana rama + sukno 8 Ball Pool
+          ctx.fillStyle = '#3b1c0a';
+          ctx.beginPath(); ctx.roundRect(0, 0, W, H, 18); ctx.fill();
+          ctx.strokeStyle = '#d4af37'; ctx.lineWidth = 4; ctx.stroke();
+
+          const felt = ctx.createRadialGradient(W / 2, H / 2, 40, W / 2, H / 2, 440);
+          felt.addColorStop(0, '#137547');
+          felt.addColorStop(1, '#094026');
+          ctx.fillStyle = felt;
+          ctx.fillRect(RAIL, RAIL, W - RAIL * 2, H - RAIL * 2);
+
+          // Linia bazy
+          ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(210, RAIL); ctx.lineTo(210, H - RAIL); ctx.stroke();
+
+          // 2. Łuzy
+          for (const p of POCKETS) {
+            ctx.beginPath(); ctx.arc(p.x, p.y, 19, 0, Math.PI * 2);
+            ctx.fillStyle = '#07090b'; ctx.fill();
+            ctx.lineWidth = 2; ctx.strokeStyle = '#8c6812'; ctx.stroke();
+          }
+
+          // 3. Bile
+          for (const b of balls) {
+            if (b.potted) continue;
+            ctx.beginPath(); ctx.arc(b.x + 2, b.y + 3, R, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fill();
+
+            ctx.beginPath(); ctx.arc(b.x, b.y, R, 0, Math.PI * 2);
+            ctx.fillStyle = b.id >= 9 ? '#ffffff' : BALL_COLORS[b.id];
+            ctx.fill();
+
+            if (b.id >= 9) {
+              ctx.save(); ctx.beginPath(); ctx.arc(b.x, b.y, R, 0, Math.PI * 2); ctx.clip();
+              ctx.fillStyle = BALL_COLORS[b.id];
+              ctx.fillRect(b.x - R, b.y - R * 0.52, R * 2, R * 1.04);
+              ctx.restore();
+            }
+
+            if (b.id > 0) {
+              ctx.beginPath(); ctx.arc(b.x, b.y, 5.2, 0, Math.PI * 2);
+              ctx.fillStyle = '#ffffff'; ctx.fill();
+              ctx.fillStyle = '#111'; ctx.font = 'bold 7.5px Segoe UI';
+              ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+              ctx.fillText(String(b.id), b.x, b.y + 0.5);
+            }
+
+            // Połysk 3D
+            ctx.beginPath(); ctx.arc(b.x - 3.5, b.y - 3.5, 3, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.fill();
+          }
+
+          // 4. Linia celowania (Guideline) + Kij
+          const cue = balls.find(b => b.id === 0);
+          if (match && !moving && !match.winnerId && match.turn === socket.id && !match.ballInHand && cue && !cue.potted) {
+            const dx = Math.cos(aimAngle), dy = Math.sin(aimAngle);
+            let bestT = 900, hitBall = null;
+            for (const b of balls) {
+              if (b.id === 0 || b.potted) continue;
+              const fx = b.x - cue.x, fy = b.y - cue.y;
+              const proj = fx * dx + fy * dy;
+              if (proj <= 0) continue;
+              const perpSq = fx * fx + fy * fy - proj * proj;
+              const radSq = (R * 2) * (R * 2);
+              if (perpSq < radSq) {
+                const t = proj - Math.sqrt(radSq - perpSq);
+                if (t > 0 && t < bestT) { bestT = t; hitBall = b; }
+              }
+            }
+            const endX = cue.x + dx * Math.min(bestT, 340);
+            const endY = cue.y + dy * Math.min(bestT, 340);
+
+            ctx.save();
+            ctx.setLineDash([6, 6]);
+            ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(cue.x, cue.y); ctx.lineTo(endX, endY); ctx.stroke();
+            ctx.setLineDash([]);
+
+            if (hitBall) {
+              ctx.beginPath(); ctx.arc(endX, endY, R, 0, Math.PI * 2);
+              ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.stroke();
+              const tAng = Math.atan2(hitBall.y - endY, hitBall.x - endX);
+              ctx.strokeStyle = '#fce397'; ctx.lineWidth = 2.5;
+              ctx.beginPath(); ctx.moveTo(hitBall.x, hitBall.y);
+              ctx.lineTo(hitBall.x + Math.cos(tAng) * 55, hitBall.y + Math.sin(tAng) * 55); ctx.stroke();
+            }
+
+            // Kij bilardowy (cofa się wraz z siłą)
+            const pull = 18 + power * 45;
+            ctx.strokeStyle = '#d99b52'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(cue.x - dx * pull, cue.y - dy * pull);
+            ctx.lineTo(cue.x - dx * (pull + 150), cue.y - dy * (pull + 150));
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        socket.on('pvp:pool_start', (data) => {
+          balance -= data.bet;
+          if (typeof updateSharedUI === 'function') updateSharedUI();
+          match = { ...data, groups: {}, ballInHand: false, winnerId: null };
+          balls = createInitialBalls();
+          moving = false; dragging = false; power = 0;
+
+          arenaBox.classList.add('pool-modal-box');
+          arenaBox.innerHTML = `
+            <div class="modal-header">
+              <h3>🎱 8-Ball Bilard (Pula: ${data.bet * 2} $)</h3>
+              <button class="close-modal-btn" id="poolCloseBtn" style="display:none;">✕</button>
+            </div>
+            <div class="pool-hud">
+              <span class="pool-player-tag" id="poolP1Tag">${data.p1.nick}</span>
+              <span id="poolStatusTxt" style="color:#fce397; font-size:12.5px;">Start!</span>
+              <span class="pool-player-tag" id="poolP2Tag">${data.p2.nick}</span>
+            </div>
+            <canvas id="poolCanvas" width="${W}" height="${H}"></canvas>
+            <div class="pool-power-wrap">
+              <span>SIŁA UDERZENIA:</span>
+              <div class="pool-power-bg"><div class="pool-power-fill" id="poolPowerFill"></div></div>
+            </div>
+          `;
+          pvpModal.classList.remove('view-hidden');
+          document.getElementById('poolCloseBtn').onclick = () => {
+            arenaBox.classList.remove('pool-modal-box');
+            pvpModal.classList.add('view-hidden');
+            if (animId) cancelAnimationFrame(animId);
+          };
+
+          const canvas = document.getElementById('poolCanvas');
+          const ctx = canvas.getContext('2d');
+          const powerFill = document.getElementById('poolPowerFill');
+          updatePoolHud();
+
+          function getPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            return { x: (e.clientX - rect.left) * (W / rect.width), y: (e.clientY - rect.top) * (H / rect.height) };
+          }
+
+          canvas.onpointermove = (e) => {
+            mousePos = getPos(e);
+            const cue = balls.find(b => b.id === 0);
+            if (!match || moving || match.turn !== socket.id || !cue) return;
+            if (match.ballInHand) {
+              cue.x = Math.max(RAIL + R, Math.min(W - RAIL - R, mousePos.x));
+              cue.y = Math.max(RAIL + R, Math.min(H - RAIL - R, mousePos.y));
+              return;
+            }
+            if (!dragging) {
+              aimAngle = Math.atan2(mousePos.y - cue.y, mousePos.x - cue.x);
+            } else {
+              const dist = Math.hypot(mousePos.x - cue.x, mousePos.y - cue.y);
+              power = Math.min(1, Math.max(0.08, dist / 160));
+              powerFill.style.width = `${Math.round(power * 100)}%`;
+            }
+          };
+
+          canvas.onpointerdown = (e) => {
+            mousePos = getPos(e);
+            const cue = balls.find(b => b.id === 0);
+            if (!match || moving || match.winnerId || match.turn !== socket.id || !cue) return;
+            if (match.ballInHand) {
+              match.ballInHand = false;
+              socket.emit('pvp:pool_place_cue', { matchId: match.id, x: cue.x, y: cue.y });
+              updatePoolHud();
+              return;
+            }
+            aimAngle = Math.atan2(mousePos.y - cue.y, mousePos.x - cue.x);
+            dragging = true;
+            power = 0.2;
+            powerFill.style.width = '20%';
+          };
+
+          window.addEventListener('pointerup', () => {
+            if (!dragging || !match || moving || match.turn !== socket.id) return;
+            dragging = false;
+            const cue = balls.find(b => b.id === 0);
+            const speed = 4 + power * 18;
+            cue.vx = Math.cos(aimAngle) * speed;
+            cue.vy = Math.sin(aimAngle) * speed;
+            pottedThisTurn = [];
+            moving = true;
+            power = 0;
+            powerFill.style.width = '0%';
+            if (typeof playWoodFretClick === 'function') playWoodFretClick(0.9);
+            socket.emit('pvp:pool_shoot', { matchId: match.id, vx: cue.vx, vy: cue.vy });
+          });
+
+          if (animId) cancelAnimationFrame(animId);
+          function loop() {
+            animId = requestAnimationFrame(loop);
+            if (moving) stepPhysics();
+            drawPool(ctx);
+          }
+          loop();
         });
 
-        // Obracające się rekwizyty (koło ruletki, koło fortuny, wielkie kostki)
-        animatedProps.forEach(p => {
-          if (p.axis === 'z') p.mesh.rotation.z += p.speed;
-          else p.mesh.rotation.y += p.speed;
+        socket.on('pvp:pool_remote_place_cue', ({ x, y }) => {
+          const cue = balls.find(b => b.id === 0);
+          if (cue) { cue.x = x; cue.y = y; cue.potted = false; }
+          if (match) { match.ballInHand = false; updatePoolHud(); }
         });
 
-        // Sprawdzanie najbliższego stołu
-        nearestStation = null;
-        let minD = 4.2;
-        for (const s of STATIONS) {
-          const d = Math.hypot(myPlayer.x - s.x, myPlayer.z - s.z) - Math.max(s.w, s.d) * 0.35;
-          if (d < minD) { minD = d; nearestStation = s; }
-        }
+        socket.on('pvp:pool_remote_shoot', ({ vx, vy }) => {
+          const cue = balls.find(b => b.id === 0);
+          if (!cue) return;
+          cue.vx = vx; cue.vy = vy;
+          pottedThisTurn = [];
+          moving = true;
+          if (typeof playWoodFretClick === 'function') playWoodFretClick(0.8);
+        });
 
-        if (nearestStation) {
-          interactLabel.textContent = `${nearestStation.icon} ${nearestStation.name}`;
-          interactBar.classList.remove('hidden-prompt');
-        } else {
-          interactBar.classList.add('hidden-prompt');
-        }
+        socket.on('pvp:pool_state', (st) => {
+          if (!match) return;
+          balls = st.balls;
+          match.turn = st.turn;
+          match.groups = st.groups;
+          match.ballInHand = st.ballInHand;
+          moving = false;
+          if (st.winnerId) finishPoolMatch(st.winnerId, st.reason);
+          else updatePoolHud();
+        });
+      }, 300);
+    })();
 
-        renderer.render(scene, camera);
+
+    // ==========================================
+    // 28. ANIMACJE SALDA, TEKSTY KRUPIERA BJ I 1v1 Z BOTEM
+    // ==========================================
+    (function initJuiceDealerAndBots() {
+
+      // ------------------------------------------
+      // A. ANIMACJA PRZYZNAWANIA PIENIĘDZY DO SALDA
+      // ------------------------------------------
+      let lastKnownBalance = typeof balance === 'number' ? balance : 0;
+      let balanceAnimFrame = null;
+
+      function findBalanceEl() {
+        return (
+          document.getElementById('balance') ||
+          document.getElementById('headerBalance') ||
+          document.getElementById('balanceDisplay') ||
+          document.querySelector('header .balance-box strong, header .stat-pill strong')
+        );
       }
 
-      requestAnimationFrame(animateHall3D);
+      function spawnBalanceWinEffects(diff, balEl) {
+        const rect = balEl
+          ? balEl.getBoundingClientRect()
+          : { left: window.innerWidth - 180, top: 28, width: 80, height: 24 };
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+
+        // 1. Unoszący się napis +XXX $
+        const floater = document.createElement('div');
+        floater.className = 'balance-float-win';
+        floater.textContent = `+${diff} $`;
+        floater.style.left = `${cx}px`;
+        floater.style.top = `${cy + 14}px`;
+        document.body.appendChild(floater);
+        setTimeout(() => floater.remove(), 1400);
+
+        // 2. Złote monety rozlatujące się wokół salda
+        const count = Math.min(10, Math.max(4, Math.floor(diff / 50) + 4));
+        for (let i = 0; i < count; i++) {
+          const coin = document.createElement('div');
+          coin.className = 'balance-coin-fly';
+          coin.textContent = i % 2 === 0 ? '🪙' : '✨';
+          coin.style.left = `${cx}px`;
+          coin.style.top = `${cy}px`;
+          coin.style.setProperty('--dx', `${(Math.random() - 0.5) * 110}px`);
+          coin.style.setProperty('--dy', `${(Math.random() - 0.2) * 75}px`);
+          document.body.appendChild(coin);
+          setTimeout(() => coin.remove(), 980);
+        }
+
+        // 3. Błysk ramki salda
+        const box = balEl ? (balEl.closest('.stat-pill, .balance-box') || balEl) : null;
+        if (box) {
+          box.classList.remove('balance-pulse-flash');
+          void box.offsetWidth;
+          box.classList.add('balance-pulse-flash');
+        }
+      }
+
+      const prevUpdateSharedUI = window.updateSharedUI;
+      window.updateSharedUI = function() {
+        if (typeof prevUpdateSharedUI === 'function') prevUpdateSharedUI();
+        if (typeof balance !== 'number') return;
+
+        const diff = balance - lastKnownBalance;
+        const startVal = lastKnownBalance;
+        const endVal = balance;
+        lastKnownBalance = balance;
+
+        if (diff > 0) {
+          const balEl = findBalanceEl();
+          spawnBalanceWinEffects(diff, balEl);
+
+          // Płynne nakręcanie licznika salda
+          if (balEl) {
+            if (balanceAnimFrame) cancelAnimationFrame(balanceAnimFrame);
+            const t0 = performance.now();
+            const dur = Math.min(850, Math.max(320, diff * 1.2));
+            const hasDollar = balEl.textContent.includes('$');
+            function tick(now) {
+              const p = Math.min(1, (now - t0) / dur);
+              const eased = 1 - Math.pow(1 - p, 3);
+              const cur = Math.round(startVal + (endVal - startVal) * eased);
+              balEl.textContent = hasDollar ? `${cur} $` : String(cur);
+              if (p < 1) balanceAnimFrame = requestAnimationFrame(tick);
+            }
+            balanceAnimFrame = requestAnimationFrame(tick);
+          }
+        }
+      };
+
+      // ------------------------------------------
+      // B. SŁOWA OD KRUPIERA W BLACKJACKU
+      // ------------------------------------------
+      const bjView = document.getElementById('blackjackView');
+      if (bjView) {
+        const QUIPS = {
+          idle: [
+            'Zapraszam do stołu VIP! Postaw stawkę i rozdajemy karty.',
+            'Dzisiaj karty wyglądają obiecująco... Zaczynamy?',
+            'Pamiętaj: 21 to magia, ale powyżej czeka fura!'
+          ],
+          deal: [
+            'Karty na stole! Powodzenia!',
+            'Zobaczymy, co przyniesie ta talia...',
+            'Dobra ręka! Dobierasz czy zostajesz?'
+          ],
+          hit: [
+            'Odważny ruch! Oto kolejna karta.',
+            'Proszę bardzo — oby nie za wysoko!',
+            'Karta dla Ciebie. Jeszcze jedna?'
+          ],
+          stand: [
+            'Zostajesz? W takim razie moja kolej!',
+            'Zobaczymy, czy uda mi się to przebić...',
+            'Odkrywam kartę krupiera!'
+          ],
+          win: [
+            'Brawo! Tym razem kasyno płaci!',
+            'Świetna zagrywka — zgarniasz pulę!',
+            'Mistrzowskie rozdanie, gratulacje!'
+          ],
+          blackjack: [
+            'BLACKJACK! 21 jak z podręcznika — wypłacam 3:2!',
+            'Niesamowite! Czyste 21, czapki z głów!'
+          ],
+          lose: [
+            'Tym razem kasyno górą. Może rewanż?',
+            'Niestety, fura! Ale następna ręka będzie lepsza.',
+            'Krupier zabiera żetony — spróbuj jeszcze raz!'
+          ],
+          push: [
+            'Remis! Zwracam Twoją stawkę na konto.',
+            'Łeb w łeb — gramy dalej!'
+          ]
+        };
+
+        const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+        const speechEl = document.createElement('div');
+        speechEl.className = 'bj-dealer-speech';
+        speechEl.innerHTML = `<span class="dealer-badge">🎩 Krupier</span><span id="bjDealerText">${pick(QUIPS.idle)}</span>`;
+        bjView.insertBefore(speechEl, bjView.firstChild);
+
+        function sayDealer(category) {
+          const txtEl = document.getElementById('bjDealerText');
+          if (!txtEl) return;
+          txtEl.textContent = pick(QUIPS[category] || QUIPS.idle);
+          speechEl.style.animation = 'none';
+          void speechEl.offsetWidth;
+          speechEl.style.animation = 'dealerPop 0.28s ease';
+        }
+
+        // Reakcje na przyciski w Blackjacku
+        bjView.addEventListener('click', (e) => {
+          const btn = e.target.closest('button');
+          if (!btn) return;
+          const label = (btn.id + ' ' + btn.textContent).toLowerCase();
+          if (label.includes('deal') || label.includes('rozdaj')) sayDealer('deal');
+          else if (label.includes('hit') || label.includes('dobierz')) sayDealer('hit');
+          else if (label.includes('stand') || label.includes('pas') || label.includes('zostań')) sayDealer('stand');
+        });
+
+        // Reakcje na wynik rozdania (obserwuje komunikat statusu w Blackjacku)
+        const bjStatus = bjView.querySelector('#bjStatus, .bj-status, .plinko-last-win');
+        if (bjStatus) {
+          new MutationObserver(() => {
+            const t = bjStatus.textContent.toLowerCase();
+            if (t.includes('blackjack')) sayDealer('blackjack');
+            else if (t.includes('wygra') || t.includes('+')) sayDealer('win');
+            else if (t.includes('remis') || t.includes('push') || t.includes('zwrot')) sayDealer('push');
+            else if (t.includes('przegra') || t.includes('fura') || t.includes('bust') || t.includes('krupier wygrywa')) sayDealer('lose');
+          }).observe(bjStatus, { childList: true, subtree: true, characterData: true });
+        }
+      }
+
+      // ------------------------------------------
+      // C. OPCJA GRANIA 1v1 Z BOTEM (COINFLIP, PKN, TTT, BILARD)
+      // ------------------------------------------
+      const pvpContainer = document.getElementById('pvpContainer');
+      const pvpModal = document.getElementById('pvpArenaModal');
+      const arenaBox = document.getElementById('pvpArenaBox');
+      if (!pvpContainer || !pvpModal || !arenaBox) return;
+
+      function addBotButtonToCard(betInputId, gameType) {
+        const inputEl = document.getElementById(betInputId);
+        if (!inputEl) return;
+        const card = inputEl.closest('.pvp-card');
+        if (!card) return;
+        const botBtn = document.createElement('button');
+        botBtn.className = 'action-btn pvp-bot-btn';
+        botBtn.textContent = '🤖 Graj z Botem';
+        botBtn.onclick = () => {
+          const bet = Math.max(5, parseInt(inputEl.value, 10) || 50);
+          if (balance < bet) {
+            if (typeof playLoseSound === 'function') playLoseSound();
+            return;
+          }
+          startBotGame(gameType, bet);
+        };
+        card.appendChild(botBtn);
+      }
+
+      addBotButtonToCard('pvpBetCoin', 'coinflip');
+      addBotButtonToCard('pvpBetRps', 'rps');
+      addBotButtonToCard('pvpBetTtt', 'ttt');
+      addBotButtonToCard('pvpBetPool', 'pool');
+
+      function startBotGame(game, bet) {
+        arenaBox.classList.remove('pool-modal-box');
+
+        // 1. COINFLIP VS BOT
+        if (game === 'coinflip') {
+          balance -= bet;
+          if (typeof updateSharedUI === 'function') updateSharedUI();
+          arenaBox.innerHTML = `
+            <div class="modal-header"><h3>🪙 Coinflip vs Bot (${bet * 2} $)</h3></div>
+            <div style="text-align:center; font-size:58px; animation: balPulse 0.6s infinite;">🪙</div>
+            <div style="text-align:center; color:#fce397; font-weight:800;">Moneta w powietrzu...</div>
+          `;
+          pvpModal.classList.remove('view-hidden');
+
+          setTimeout(() => {
+            const iWon = Math.random() < 0.5;
+            const side = iWon ? 'ORZEŁ (Ty)' : 'RESZKA (Bot)';
+            if (iWon) {
+              balance += bet * 2;
+              if (typeof playWinSound === 'function') playWinSound(false);
+              if (typeof launchConfetti === 'function') launchConfetti(60);
+            } else if (typeof playLoseSound === 'function') {
+              playLoseSound();
+            }
+            if (typeof recordGameStat === 'function') recordGameStat(bet, iWon ? bet * 2 : 0);
+            if (typeof updateSharedUI === 'function') updateSharedUI();
+
+            arenaBox.innerHTML = `
+              <div class="modal-header"><h3>🪙 Coinflip vs Bot</h3><button class="close-modal-btn" onclick="document.getElementById('pvpArenaModal').classList.add('view-hidden')">✕</button></div>
+              <div style="text-align:center; font-size:56px;">🪙</div>
+              <div style="text-align:center; font-size:17px; font-weight:800; color:#fce397;">Wypadło: ${side}!</div>
+              <div style="text-align:center; font-size:16px; font-weight:900; color:${iWon ? '#4cff88' : '#ff6b6b'};">
+                ${iWon ? `🎉 WYGRAŁEŚ +${bet * 2} $!` : `🤖 Bot wygrał (-${bet} $).`}
+              </div>
+            `;
+          }, 950);
+          return;
+        }
+
+        // 2. PAPIER KAMIEŃ NOŻYCE VS BOT
+        if (game === 'rps') {
+          balance -= bet;
+          if (typeof updateSharedUI === 'function') updateSharedUI();
+          const icons = { rock: '🪨', paper: '📄', scissors: '✂️' };
+          const moves = ['rock', 'paper', 'scissors'];
+
+          function renderBotRps(msg = 'Wybierz swój ruch przeciwko Botowi!') {
+            arenaBox.innerHTML = `
+              <div class="modal-header"><h3>✊✋✌️ PKN vs Bot (Pula: ${bet * 2} $)</h3></div>
+              <div style="text-align:center; font-size:14px; color:#fce397;">${msg}</div>
+              <div class="rps-btns">
+                <button class="rps-choice-btn" data-bmv="rock">🪨</button>
+                <button class="rps-choice-btn" data-bmv="paper">📄</button>
+                <button class="rps-choice-btn" data-bmv="scissors">✂️</button>
+              </div>
+            `;
+            arenaBox.querySelectorAll('.rps-choice-btn').forEach(b => {
+              b.onclick = () => {
+                const myMove = b.dataset.bmv;
+                const botMove = moves[Math.floor(Math.random() * 3)];
+                if (myMove === botMove) {
+                  renderBotRps(`Remis (${icons[myMove]} vs ${icons[botMove]})! Wybierz ponownie!`);
+                  return;
+                }
+                const iWon = (myMove === 'rock' && botMove === 'scissors') || (myMove === 'paper' && botMove === 'rock') || (myMove === 'scissors' && botMove === 'paper');
+                if (iWon) {
+                  balance += bet * 2;
+                  if (typeof playWinSound === 'function') playWinSound(false);
+                  if (typeof launchConfetti === 'function') launchConfetti(60);
+                } else if (typeof playLoseSound === 'function') {
+                  playLoseSound();
+                }
+                if (typeof recordGameStat === 'function') recordGameStat(bet, iWon ? bet * 2 : 0);
+                if (typeof updateSharedUI === 'function') updateSharedUI();
+
+                arenaBox.innerHTML = `
+                  <div class="modal-header"><h3>✊✋✌️ Wynik PKN vs Bot</h3><button class="close-modal-btn" onclick="document.getElementById('pvpArenaModal').classList.add('view-hidden')">✕</button></div>
+                  <div style="text-align:center; font-size:44px;">${icons[myMove]} vs ${icons[botMove]}</div>
+                  <div style="text-align:center; font-size:16px; font-weight:900; color:${iWon ? '#4cff88' : '#ff6b6b'};">
+                    ${iWon ? `🎉 WYGRAŁEŚ +${bet * 2} $!` : '🤖 Bot wygrał!'}
+                  </div>
+                `;
+              };
+            });
+          }
+          renderBotRps();
+          pvpModal.classList.remove('view-hidden');
+          return;
+        }
+
+        // 3. KÓŁKO I KRZYŻYK VS BOT
+        if (game === 'ttt') {
+          balance -= bet;
+          if (typeof updateSharedUI === 'function') updateSharedUI();
+          const board = Array(9).fill(null);
+          const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+          let over = false;
+          let botThinking = false;
+
+          function checkWinner() {
+            for (const [a, b, c] of wins) {
+              if (board[a] && board[a] === board[b] && board[a] === board[c]) return board[a];
+            }
+            return board.every(x => x !== null) ? 'DRAW' : null;
+          }
+
+          function botPickMove() {
+            // 1. Wygraj jeśli możesz, 2. Zablokuj gracza, 3. Środek, 4. Losowe pole
+            for (const mark of ['O', 'X']) {
+              for (const [a, b, c] of wins) {
+                const line = [board[a], board[b], board[c]];
+                if (line.filter(x => x === mark).length === 2 && line.includes(null)) {
+                  return [a, b, c][line.indexOf(null)];
+                }
+              }
+            }
+            if (!board[4]) return 4;
+            const empty = board.map((v, i) => v === null ? i : -1).filter(i => i !== -1);
+            return empty[Math.floor(Math.random() * empty.length)];
+          }
+
+          function renderBotTtt(statusMsg = 'Twoja kolej (X)!') {
+            arenaBox.innerHTML = `
+              <div class="modal-header">
+                <h3>❌⭕ Kółko i Krzyżyk vs Bot (${bet * 2} $)</h3>
+                ${over ? `<button class="close-modal-btn" onclick="document.getElementById('pvpArenaModal').classList.add('view-hidden')">✕</button>` : ''}
+              </div>
+              <div style="text-align:center; font-weight:800; color:#fce397;">${statusMsg}</div>
+              <div class="ttt-board">
+                ${board.map((c, i) => `<button class="ttt-cell" data-bti="${i}" ${c || over || botThinking ? 'disabled' : ''}>${c || ''}</button>`).join('')}
+              </div>
+            `;
+            arenaBox.querySelectorAll('.ttt-cell').forEach(btn => {
+              btn.onclick = () => {
+                const idx = parseInt(btn.dataset.bti, 10);
+                if (board[idx] || over || botThinking) return;
+                board[idx] = 'X';
+                let res = checkWinner();
+                if (res) return endBotTtt(res);
+
+                botThinking = true;
+                renderBotTtt('🤖 Bot myśli...');
+                setTimeout(() => {
+                  const bm = botPickMove();
+                  if (bm !== undefined) board[bm] = 'O';
+                  botThinking = false;
+                  res = checkWinner();
+                  if (res) endBotTtt(res);
+                  else renderBotTtt('Twoja kolej (X)!');
+                }, 420);
+              };
+            });
+          }
+
+          function endBotTtt(res) {
+            over = true;
+            if (res === 'X') {
+              balance += bet * 2;
+              if (typeof playWinSound === 'function') playWinSound(false);
+              if (typeof launchConfetti === 'function') launchConfetti(60);
+              if (typeof recordGameStat === 'function') recordGameStat(bet, bet * 2);
+              renderBotTtt(`🎉 WYGRAŁEŚ +${bet * 2} $!`);
+            } else if (res === 'DRAW') {
+              balance += bet;
+              if (typeof recordGameStat === 'function') recordGameStat(bet, bet);
+              renderBotTtt(`🤝 Remis! Zwrot ${bet} $.`);
+            } else {
+              if (typeof playLoseSound === 'function') playLoseSound();
+              if (typeof recordGameStat === 'function') recordGameStat(bet, 0);
+              renderBotTtt('🤖 Bot wygrał!');
+            }
+            if (typeof updateSharedUI === 'function') updateSharedUI();
+          }
+
+          renderBotTtt();
+          pvpModal.classList.remove('view-hidden');
+          return;
+        }
+
+        // 4. 8-BALL BILARD VS BOT (Szybki pojedynek na 6 bil + czarna 8)
+        if (game === 'pool') {
+          balance -= bet;
+          if (typeof updateSharedUI === 'function') updateSharedUI();
+
+          const W = 800, H = 440, RAIL = 38, R = 11.5;
+          const POCKETS = [
+            { x: RAIL + 6, y: RAIL + 6 }, { x: W / 2, y: RAIL - 2 }, { x: W - RAIL - 6, y: RAIL + 6 },
+            { x: RAIL + 6, y: H - RAIL - 6 }, { x: W / 2, y: H - RAIL + 2 }, { x: W - RAIL - 6, y: H - RAIL - 6 }
+          ];
+          const COLORS = { 0: '#fff', 1: '#facc15', 2: '#2563eb', 3: '#dc2626', 8: '#111', 9: '#facc15', 10: '#2563eb', 11: '#dc2626' };
+          const balls = [
+            { id: 0, x: 210, y: H / 2, vx: 0, vy: 0, potted: false },
+            { id: 1, x: 540, y: H / 2, vx: 0, vy: 0, potted: false },
+            { id: 9, x: 564, y: H / 2 - 14, vx: 0, vy: 0, potted: false },
+            { id: 2, x: 564, y: H / 2 + 14, vx: 0, vy: 0, potted: false },
+            { id: 8, x: 588, y: H / 2, vx: 0, vy: 0, potted: false },
+            { id: 10, x: 588, y: H / 2 - 28, vx: 0, vy: 0, potted: false },
+            { id: 3, x: 588, y: H / 2 + 28, vx: 0, vy: 0, potted: false },
+            { id: 11, x: 612, y: H / 2, vx: 0, vy: 0, potted: false }
+          ];
+
+          let turn = 'player'; // 'player' | 'bot'
+          let moving = false, dragging = false, aimAngle = 0, power = 0, over = false, pottedTurn = [];
+          let animId = null;
+
+          arenaBox.classList.add('pool-modal-box');
+          arenaBox.innerHTML = `
+            <div class="modal-header">
+              <h3>🎱 8-Ball Bilard vs Bot (Pula: ${bet * 2} $)</h3>
+              <button class="close-modal-btn" id="botPoolClose">✕</button>
+            </div>
+            <div class="pool-hud">
+              <span class="pool-player-tag active-turn" id="bpP1">Ty (Pełne 1-3)</span>
+              <span id="bpStatus" style="color:#fce397; font-size:12.5px;">🎯 Twoja kolej — wyceluj i odciągnij kij!</span>
+              <span class="pool-player-tag" id="bpP2">🤖 Bot (Połówki 9-11)</span>
+            </div>
+            <canvas id="poolCanvas" width="${W}" height="${H}"></canvas>
+            <div class="pool-power-wrap">
+              <span>SIŁA UDERZENIA:</span>
+              <div class="pool-power-bg"><div class="pool-power-fill" id="bpPowerFill"></div></div>
+            </div>
+          `;
+          pvpModal.classList.remove('view-hidden');
+
+          const canvas = document.getElementById('poolCanvas');
+          const ctx = canvas.getContext('2d');
+          const pFill = document.getElementById('bpPowerFill');
+          const stEl = document.getElementById('bpStatus');
+
+          document.getElementById('botPoolClose').onclick = () => {
+            over = true;
+            if (animId) cancelAnimationFrame(animId);
+            arenaBox.classList.remove('pool-modal-box');
+            pvpModal.classList.add('view-hidden');
+          };
+
+          function endBotPool(playerWon, msg) {
+            over = true;
+            if (playerWon) {
+              balance += bet * 2;
+              if (typeof playWinSound === 'function') playWinSound(true);
+              if (typeof launchConfetti === 'function') launchConfetti(80);
+            } else if (typeof playLoseSound === 'function') {
+              playLoseSound();
+            }
+            if (typeof recordGameStat === 'function') recordGameStat(bet, playerWon ? bet * 2 : 0);
+            if (typeof updateSharedUI === 'function') updateSharedUI();
+            stEl.textContent = playerWon ? `🎉 WYGRAŁEŚ +${bet * 2} $ (${msg})` : `🤖 Bot wygrał (${msg})`;
+          }
+
+          function botTakeShot() {
+            if (over || turn !== 'bot') return;
+            const cue = balls[0];
+            const botTargets = balls.filter(b => !b.potted && b.id >= 9);
+            const target = botTargets.length > 0 ? botTargets[0] : balls.find(b => b.id === 8 && !b.potted);
+            if (!target) return;
+            // Bot celuje w swoją bilę z lekkim losowym rozrzutem
+            const ang = Math.atan2(target.y - cue.y, target.x - cue.x) + (Math.random() - 0.5) * 0.14;
+            const spd = 11 + Math.random() * 5;
+            cue.vx = Math.cos(ang) * spd;
+            cue.vy = Math.sin(ang) * spd;
+            pottedTurn = [];
+            moving = true;
+            if (typeof playWoodFretClick === 'function') playWoodFretClick(0.8);
+          }
+
+          function onBallsStopped() {
+            const cue = balls[0];
+            const scratched = pottedTurn.includes(0);
+            const potted8 = pottedTurn.includes(8);
+            if (potted8) {
+              const rem = balls.filter(b => !b.potted && (turn === 'player' ? (b.id >= 1 && b.id <= 3) : b.id >= 9)).length;
+              const win = (turn === 'player') ? (!scratched && rem === 0) : (scratched || rem > 0);
+              return endBotPool(win, 'Wbito czarną 8');
+            }
+            if (scratched) { cue.potted = false; cue.x = 210; cue.y = H / 2; }
+            const ownHit = pottedTurn.some(id => turn === 'player' ? (id >= 1 && id <= 3) : id >= 9);
+            if (scratched || !ownHit) turn = (turn === 'player') ? 'bot' : 'player';
+
+            document.getElementById('bpP1').className = 'pool-player-tag' + (turn === 'player' ? ' active-turn' : '');
+            document.getElementById('bpP2').className = 'pool-player-tag' + (turn === 'bot' ? ' active-turn' : '');
+            if (turn === 'bot') {
+              stEl.textContent = '🤖 Bot celuje...';
+              setTimeout(botTakeShot, 800);
+            } else {
+              stEl.textContent = '🎯 Twoja kolej — wyceluj i odciągnij kij!';
+            }
+          }
+
+          canvas.onpointermove = (e) => {
+            if (over || moving || turn !== 'player') return;
+            const rect = canvas.getBoundingClientRect();
+            const mx = (e.clientX - rect.left) * (W / rect.width);
+            const my = (e.clientY - rect.top) * (H / rect.height);
+            const cue = balls[0];
+            if (!dragging) aimAngle = Math.atan2(my - cue.y, mx - cue.x);
+            else {
+              power = Math.min(1, Math.max(0.08, Math.hypot(mx - cue.x, my - cue.y) / 160));
+              pFill.style.width = `${Math.round(power * 100)}%`;
+            }
+          };
+
+          canvas.onpointerdown = (e) => {
+            if (over || moving || turn !== 'player') return;
+            const rect = canvas.getBoundingClientRect();
+            const mx = (e.clientX - rect.left) * (W / rect.width);
+            const my = (e.clientY - rect.top) * (H / rect.height);
+            aimAngle = Math.atan2(my - balls[0].y, mx - balls[0].x);
+            dragging = true; power = 0.2; pFill.style.width = '20%';
+          };
+
+          const onUp = () => {
+            if (!dragging || over || moving || turn !== 'player') return;
+            dragging = false;
+            const spd = 4 + power * 18;
+            balls[0].vx = Math.cos(aimAngle) * spd;
+            balls[0].vy = Math.sin(aimAngle) * spd;
+            pottedTurn = []; moving = true; power = 0; pFill.style.width = '0%';
+            if (typeof playWoodFretClick === 'function') playWoodFretClick(0.9);
+          };
+          window.addEventListener('pointerup', onUp);
+
+          function loop() {
+            if (over) { window.removeEventListener('pointerup', onUp); return; }
+            animId = requestAnimationFrame(loop);
+
+            if (moving) {
+              let any = false;
+              for (let s = 0; s < 3; s++) {
+                for (const b of balls) {
+                  if (b.potted) continue;
+                  b.x += b.vx / 3; b.y += b.vy / 3;
+                  for (const p of POCKETS) {
+                    if (Math.hypot(b.x - p.x, b.y - p.y) < 19) { b.potted = true; b.vx = 0; b.vy = 0; pottedTurn.push(b.id); break; }
+                  }
+                  if (b.potted) continue;
+                  if (b.x < RAIL + R) { b.x = RAIL + R; b.vx = -b.vx * 0.85; }
+                  if (b.x > W - RAIL - R) { b.x = W - RAIL - R; b.vx = -b.vx * 0.85; }
+                  if (b.y < RAIL + R) { b.y = RAIL + R; b.vy = -b.vy * 0.85; }
+                  if (b.y > H - RAIL - R) { b.y = H - RAIL - R; b.vy = -b.vy * 0.85; }
+                }
+                for (let i = 0; i < balls.length; i++) {
+                  for (let j = i + 1; j < balls.length; j++) {
+                    const a = balls[i], b = balls[j];
+                    if (a.potted || b.potted) continue;
+                    const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+                    if (d > 0 && d < R * 2) {
+                      const nx = dx / d, ny = dy / d, ov = R * 2 - d;
+                      a.x -= nx * ov * 0.5; a.y -= ny * ov * 0.5; b.x += nx * ov * 0.5; b.y += ny * ov * 0.5;
+                      const imp = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
+                      if (imp > 0) { a.vx -= imp * nx * 0.96; a.vy -= imp * ny * 0.96; b.vx += imp * nx * 0.96; b.vy += imp * ny * 0.96; }
+                    }
+                  }
+                }
+              }
+              for (const b of balls) {
+                if (b.potted) continue;
+                b.vx *= 0.986; b.vy *= 0.986;
+                if (Math.hypot(b.vx, b.vy) < 0.08) { b.vx = 0; b.vy = 0; } else any = true;
+              }
+              if (!any) { moving = false; onBallsStopped(); }
+            }
+
+            // Rysowanie stołu
+            ctx.fillStyle = '#3b1c0a'; ctx.beginPath(); ctx.roundRect(0, 0, W, H, 18); ctx.fill();
+            ctx.fillStyle = '#10663d'; ctx.fillRect(RAIL, RAIL, W - RAIL * 2, H - RAIL * 2);
+            for (const p of POCKETS) { ctx.beginPath(); ctx.arc(p.x, p.y, 19, 0, Math.PI * 2); ctx.fillStyle = '#07090b'; ctx.fill(); }
+            for (const b of balls) {
+              if (b.potted) continue;
+              ctx.beginPath(); ctx.arc(b.x, b.y, R, 0, Math.PI * 2);
+              ctx.fillStyle = b.id >= 9 ? '#fff' : COLORS[b.id]; ctx.fill();
+              if (b.id >= 9) { ctx.save(); ctx.beginPath(); ctx.arc(b.x, b.y, R, 0, Math.PI * 2); ctx.clip(); ctx.fillStyle = COLORS[b.id]; ctx.fillRect(b.x - R, b.y - 6, R * 2, 12); ctx.restore(); }
+              if (b.id > 0) { ctx.beginPath(); ctx.arc(b.x, b.y, 5, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill(); ctx.fillStyle = '#111'; ctx.font = 'bold 7.5px Segoe UI'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(b.id), b.x, b.y + 0.5); }
+            }
+            if (!moving && turn === 'player') {
+              const cue = balls[0], dx = Math.cos(aimAngle), dy = Math.sin(aimAngle);
+              ctx.save(); ctx.setLineDash([6, 6]); ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 2;
+              ctx.beginPath(); ctx.moveTo(cue.x, cue.y); ctx.lineTo(cue.x + dx * 260, cue.y + dy * 260); ctx.stroke();
+              ctx.setLineDash([]); ctx.strokeStyle = '#d99b52'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+              const pull = 18 + power * 45;
+              ctx.beginPath(); ctx.moveTo(cue.x - dx * pull, cue.y - dy * pull); ctx.lineTo(cue.x - dx * (pull + 140), cue.y - dy * (pull + 140)); ctx.stroke();
+              ctx.restore();
+            }
+          }
+          loop();
+        }
+      }
     })();
 
 

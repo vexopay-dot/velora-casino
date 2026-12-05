@@ -23,7 +23,13 @@ function findSocketByNick(nick) {
 
 function broadcastLeaderboard() {
   const list = Array.from(users.values())
-    .map(u => ({ nick: u.nick, balance: u.balance || 0, biggestWin: u.biggestWin || 0 }))
+    .map(u => ({
+      nick: u.nick,
+      balance: u.balance || 0,
+      biggestWin: u.biggestWin || 0,
+      title: u.title || null,
+      rank: u.rank || 'Brąz'
+    }))
     .sort((a, b) => b.balance - a.balance)
     .slice(0, 10);
   io.emit('leaderboard:update', list);
@@ -175,18 +181,20 @@ io.on('connection', (socket) => {
     const nick = typeof data === 'string' ? data : (data.nick || 'Gracz');
     const balance = typeof data === 'object' ? (data.balance || 1000) : 1000;
     const biggestWin = typeof data === 'object' ? (data.biggestWin || 0) : 0;
-    users.set(socket.id, { nick, partyId: null, balance, biggestWin });
+    users.set(socket.id, { nick, partyId: null, balance, biggestWin, title: null, rank: 'Brąz' });
     socket.emit('chat:history', chatHistory);
     socket.emit('crash:state', getCrashPayload());
     broadcastLeaderboard();
   });
 
-  socket.on('user:sync_stats', ({ nick, balance, biggestWin }) => {
+  socket.on('user:sync_stats', ({ nick, balance, biggestWin, title, rank }) => {
     const u = users.get(socket.id);
     if (!u) return;
     if (nick) u.nick = nick;
     if (typeof balance === 'number') u.balance = balance;
     if (typeof biggestWin === 'number') u.biggestWin = biggestWin;
+    if (title !== undefined) u.title = title;
+    if (rank) u.rank = rank;
     broadcastLeaderboard();
   });
 
@@ -197,7 +205,7 @@ io.on('connection', (socket) => {
     if (!u || !clean) return;
     const now = new Date();
     const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-    const msg = { nick: u.nick, text: clean, time };
+    const msg = { nick: u.nick, title: u.title || null, text: clean, time };
     chatHistory.push(msg);
     if (chatHistory.length > 30) chatHistory.shift();
     io.emit('chat:message', msg);
@@ -327,7 +335,7 @@ io.on('connection', (socket) => {
   });
 
   // ==========================================
-  // POJEDYNKI 1v1 (COINFLIP, RPS, KÓŁKO I KRZYŻYK)
+  // POJEDYNKI 1v1 (COINFLIP, RPS, KÓŁKO I KRZYŻYK, 8-BALL BILARD)
   // ==========================================
   if (!global.pvpMatches) global.pvpMatches = new Map();
 
@@ -379,6 +387,10 @@ io.on('connection', (socket) => {
       const payload = { matchId, bet: m.bet, p1: m.p1, p2: m.p2, board: m.tttBoard, turn: m.tttTurn };
       io.to(m.p1.id).emit('pvp:ttt_start', payload);
       io.to(m.p2.id).emit('pvp:ttt_start', payload);
+    } else if (m.game === 'pool') {
+      const payload = { matchId, bet: m.bet, p1: m.p1, p2: m.p2, turn: m.p1.id };
+      io.to(m.p1.id).emit('pvp:pool_start', payload);
+      io.to(m.p2.id).emit('pvp:pool_start', payload);
     }
   });
 
@@ -398,7 +410,7 @@ io.on('connection', (socket) => {
       io.to(m.p1.id).emit('pvp:rps_result', res);
       io.to(m.p2.id).emit('pvp:rps_result', res);
       if (winnerId) global.pvpMatches.delete(matchId);
-      else m.rpsMoves = {}; // Remis -> dogrywka
+      else m.rpsMoves = {};
     }
   });
 
@@ -422,47 +434,51 @@ io.on('connection', (socket) => {
     if (winnerId || isDraw) global.pvpMatches.delete(matchId);
   });
 
-    // ==========================================
-  // SALA KASYNA 2.5D (MULTIPLAYER)
+  // 8-Ball Bilard 1v1
+  socket.on('pvp:pool_shoot', ({ matchId, vx, vy }) => {
+    const m = global.pvpMatches.get(matchId);
+    if (!m || !m.accepted) return;
+    const otherId = socket.id === m.p1.id ? m.p2.id : m.p1.id;
+    io.to(otherId).emit('pvp:pool_remote_shoot', { matchId, vx, vy });
+  });
+
+  socket.on('pvp:pool_place_cue', ({ matchId, x, y }) => {
+    const m = global.pvpMatches.get(matchId);
+    if (!m || !m.accepted) return;
+    const otherId = socket.id === m.p1.id ? m.p2.id : m.p1.id;
+    io.to(otherId).emit('pvp:pool_remote_place_cue', { matchId, x, y });
+  });
+
+  socket.on('pvp:pool_sync', (data) => {
+    const m = global.pvpMatches.get(data.matchId);
+    if (!m || !m.accepted) return;
+    const otherId = socket.id === m.p1.id ? m.p2.id : m.p1.id;
+    io.to(otherId).emit('pvp:pool_state', data);
+    if (data.winnerId) global.pvpMatches.delete(data.matchId);
+  });
+
   // ==========================================
-  if (!global.hallPlayers) global.hallPlayers = new Map();
-
-  socket.on('hall:join', ({ nick, avatar, x, y }) => {
-    global.hallPlayers.set(socket.id, {
-      id: socket.id,
-      nick: nick || 'Gracz',
-      avatar: avatar || '🎩',
-      x: typeof x === 'number' ? x : 490,
-      y: typeof y === 'number' ? y : 310,
-      dir: 'down'
-    });
-    io.emit('hall:players', Array.from(global.hallPlayers.values()));
-  });
-
-  socket.on('hall:move', ({ x, y, dir }) => {
-    const p = global.hallPlayers.get(socket.id);
-    if (!p) return;
-    p.x = x;
-    p.y = y;
-    p.dir = dir || 'down';
-    socket.broadcast.emit('hall:player_moved', p);
-  });
-
-  socket.on('hall:leave', () => {
-    if (global.hallPlayers.delete(socket.id)) {
-      io.emit('hall:players', Array.from(global.hallPlayers.values()));
+  // PRZELEWY MIĘDZY GRACZAMI ONLINE
+  // ==========================================
+  socket.on('transfer:send', ({ targetNick, amount }) => {
+    const sender = users.get(socket.id);
+    const val = Math.floor(Number(amount) || 0);
+    if (!sender || val < 10) {
+      return socket.emit('transfer:error', 'Minimalna kwota przelewu to 10 $.');
     }
+    const targetId = findSocketByNick(targetNick);
+    if (!targetId || targetId === socket.id) {
+      return socket.emit('transfer:error', `Nie znaleziono gracza "${targetNick}" online.`);
+    }
+    const receiver = users.get(targetId);
+    io.to(targetId).emit('transfer:received', { fromNick: sender.nick, amount: val });
+    socket.emit('transfer:sent', { toNick: receiver.nick, amount: val });
   });
 
-
-socket.on('disconnect', () => {
+  socket.on('disconnect', () => {
     leaveCurrentParty(socket.id);
     users.delete(socket.id);
     broadcastLeaderboard();
-    if (global.hallPlayers && global.hallPlayers.delete(socket.id)) {
-      io.emit('hall:players', Array.from(global.hallPlayers.values()));
-    }
-
   });
 });
 
