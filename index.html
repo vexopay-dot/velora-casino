@@ -2486,6 +2486,239 @@
     .ttt-paper-cell.mark-x { color: #b91c1c; }
     .ttt-paper-cell.mark-o { color: #1d4ed8; }
 
+    /* === LOGO VELORA JAKO ZNAK WODNY NA TLE GRY I STOŁACH === */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: url('logo.png') center center / 420px auto no-repeat;
+      opacity: 0.045;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .pvp-table-felt::before,
+    #rouletteView .roulette-table::before,
+    #blackjackView::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: url('logo.png') center center / 240px auto no-repeat;
+      opacity: 0.075;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .pvp-table-felt > * { position: relative; z-index: 2; }
+
+    /* === ANIMOWANE IKONKI SVG W GÓRNYM PASKU === */
+    header .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .top-svg-icon {
+      width: 16px;
+      height: 16px;
+      stroke: #fce397;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: transform 0.3s cubic-bezier(0.2, 1.5, 0.4, 1);
+      flex-shrink: 0;
+    }
+    header .icon-btn:hover .top-svg-icon {
+      transform: scale(1.22) rotate(-8deg);
+      filter: drop-shadow(0 0 6px rgba(252, 227, 151, 0.85));
+    }
+    header .icon-btn:hover .top-svg-spin {
+      transform: scale(1.18) rotate(180deg);
+    }
+
+    /* === TACKA ŻETONÓW NA STOLE 1v1 === */
+    .pvp-bet-tray {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: rgba(0, 0, 0, 0.55);
+      border: 1.5px solid rgba(212, 175, 55, 0.5);
+      border-radius: 16px;
+      padding: 10px 16px;
+    }
+    .pvp-chip-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 3px dashed #fff5cc;
+      font-weight: 900;
+      font-size: 12px;
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.65);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .pvp-chip-btn:hover {
+      transform: translateY(-4px) scale(1.08);
+      box-shadow: 0 8px 16px rgba(252, 227, 151, 0.4);
+    }
+    .pvp-chip-btn:active { transform: scale(0.94); }
+
+    /* === VELORA LOTTO (KUPON + STUDIO LOSOWANIA) === */
+    #lottoView {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px 24px 28px;
+      gap: 18px;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .lotto-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+      width: 100%;
+      align-items: start;
+    }
+    @media (max-width: 900px) { .lotto-layout { grid-template-columns: 1fr; } }
+
+    /* Papierowy kupon Lotto */
+    .lotto-paper-card {
+      background: linear-gradient(180deg, #fffdf5 0%, #f5edd6 100%);
+      border: 2px solid #d4af37;
+      border-radius: 14px;
+      padding: 18px 20px;
+      color: #1e293b;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.72);
+    }
+    .lotto-paper-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px dashed #b8942e;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+    .lotto-grid-49 {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .lotto-num-cell {
+      height: 38px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #1e293b;
+      font-weight: 900;
+      font-size: 14px;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.14s ease;
+    }
+    .lotto-num-cell:hover { border-color: #d4af37; background: #fef9c3; }
+    .lotto-num-cell.selected {
+      background: #fef08a;
+      border-color: #b91c1c;
+      color: #991b1b;
+    }
+    .lotto-num-cell.selected::after {
+      content: "✕";
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      color: rgba(185, 28, 28, 0.55);
+      pointer-events: none;
+    }
+
+    /* Studio losowania + maszyna + krupierka */
+    .lotto-studio-card {
+      background: radial-gradient(circle at 50% 35%, #165e38 0%, #072415 80%);
+      border: 3px solid var(--gold);
+      border-radius: 22px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+      position: relative;
+    }
+    .lotto-stage-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      width: 100%;
+    }
+    #lottoDrumCanvas {
+      width: 210px;
+      height: 210px;
+      display: block;
+      filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.75));
+    }
+    .lotto-drawn-tray {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.55);
+      border: 1.5px solid rgba(212, 175, 55, 0.5);
+      border-radius: 999px;
+      padding: 10px 18px;
+      min-height: 62px;
+      width: 100%;
+    }
+    .lotto-ball-out {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, #fff9db, #facc15 45%, #ca8a04 100%);
+      color: #1e1b04;
+      font-weight: 900;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.7), inset 0 -3px 6px rgba(0, 0, 0, 0.35);
+      animation: lottoBallDrop 0.48s cubic-bezier(0.2, 1.4, 0.4, 1) forwards;
+    }
+    .lotto-ball-empty {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 2px dashed rgba(255, 255, 255, 0.22);
+    }
+    @keyframes lottoBallDrop {
+      0%   { opacity: 0; transform: translateY(-38px) scale(0.4) rotate(-180deg); }
+      100% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+    }
+
+    /* Powiadomienie wzywające na losowanie */
+    .lotto-call-toast {
+      position: fixed;
+      top: 78px;
+      right: 22px;
+      z-index: 99900;
+      background: linear-gradient(135deg, #1a3d27, #0b1c12);
+      border: 2px solid #fce397;
+      border-radius: 16px;
+      padding: 14px 18px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.85), 0 0 24px rgba(252, 227, 151, 0.4);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 310px;
+      animation: tabFadeSlide 0.35s ease;
+    }
+
 
   </style>
 </head>
@@ -10446,7 +10679,7 @@ window.veloraActiveParty = party;
           function drawCardAnim() {
             requestAnimationFrame(drawCardAnim);
             if (pvpContainer.classList.contains('view-hidden')) return;
-            t += 0.04;
+            t += 0.009;
             ctx.clearRect(0, 0, 260, 148);
 
             if (kind === 'coinflip') {
@@ -10780,6 +11013,496 @@ window.veloraActiveParty = party;
           };
         });
       }, 400);
+    })();
+
+    // ==========================================
+    // 30. IKONKI SVG W GÓRNYM PASKU + STAWIANIE ŻETONÓW NA STOLE 1v1
+    // ==========================================
+    (function initTopBarIconsAndOnTableBetting() {
+      // ------------------------------------------
+      // A. PODMIANA EMOTEK NA IKONKI SVG W GÓRNYM PASKU
+      // ------------------------------------------
+      const TOP_ICONS = {
+        misje:   '<svg class="top-svg-icon" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12l2 2 4-4"/></svg>',
+        kolo:    '<svg class="top-svg-icon top-svg-spin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3v6.5M12 14.5V21M3 12h6.5M14.5 12H21M5.6 5.6l4.6 4.6M13.8 13.8l4.6 4.6M18.4 5.6l-4.6 4.6M10.2 13.8l-4.6 4.6"/></svg>',
+        przelej: '<svg class="top-svg-icon" viewBox="0 0 24 24"><path d="M22 2L11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>',
+        ranking: '<svg class="top-svg-icon" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>',
+        party:   '<svg class="top-svg-icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>'
+      };
+
+      function applySvgToTopBtn(btn) {
+        const txt = btn.textContent.toLowerCase();
+        let svg = null;
+        if (txt.includes('misje')) svg = TOP_ICONS.misje;
+        else if (txt.includes('koło') || txt.includes('kolo')) svg = TOP_ICONS.kolo;
+        else if (txt.includes('przelej')) svg = TOP_ICONS.przelej;
+        else if (txt.includes('ranking')) svg = TOP_ICONS.ranking;
+        else if (txt.includes('party')) svg = TOP_ICONS.party;
+        if (!svg) return;
+
+        const clean = btn.textContent.replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}]/gu, '').trim();
+        if (!btn.querySelector('svg')) {
+          btn.innerHTML = `${svg}<span class="top-btn-label">${clean}</span>`;
+        }
+      }
+
+      setTimeout(() => {
+        document.querySelectorAll('header .icon-btn').forEach(btn => {
+          applySvgToTopBtn(btn);
+          // Jeśli Party zmieni licznik (np. Party (2/3)), przywróć ikonkę SVG
+          new MutationObserver(() => {
+            if (!btn.querySelector('svg')) applySvgToTopBtn(btn);
+          }).observe(btn, { childList: true, characterData: true, subtree: true });
+        });
+      }, 450);
+
+      // ------------------------------------------
+      // B. WYKŁADANIE ŻETONÓW DOPIERO NA STOLE 1v1
+      // ------------------------------------------
+      const feltEl = document.getElementById('pvpTableFelt');
+      if (!feltEl) return;
+
+      function openOnTableBetting(gameTitle, onBetConfirmed) {
+        if (typeof switchView === 'function') {
+          switchView('pvpTable');
+          const brand = document.getElementById('headerBrand');
+          if (brand) brand.textContent = `♦ ${gameTitle}`;
+        }
+
+        let currentStake = 0;
+        const chipsList = [
+          { val: 10,  bg: '#2563eb' },
+          { val: 25,  bg: '#16a34a' },
+          { val: 100, bg: '#dc2626' },
+          { val: 500, bg: '#d4af37' }
+        ];
+
+        function renderBetStage() {
+          const stackCount = Math.min(10, Math.max(0, Math.ceil(currentStake / 25)));
+          const discColors = ['#2563eb', '#16a34a', '#dc2626', '#d4af37'];
+          const discsHTML = Array.from({ length: stackCount }, (_, i) =>
+            `<div class="poker-chip-disc" style="background:${discColors[i % discColors.length]}; bottom:${i * 6}px;"></div>`
+          ).join('');
+
+          feltEl.innerHTML = `
+            <div class="pvp-table-top">
+              <span class="pvp-vs-pill">${gameTitle} — Wyłóż żetony na stół</span>
+              <button class="action-btn" id="betStageBack">← Powrót</button>
+            </div>
+            <div style="display:flex; flex-direction:column; align-items:center; gap:14px; margin:16px 0;">
+              <div class="chip-pile-stage">
+                <div class="chip-stack-visual" style="height:72px;">${discsHTML || '<span style="font-size:12px; color:#cbb98c;">Brak żetonów</span>'}</div>
+                <span class="chip-pile-label">TWOJA STAWKA: ${currentStake} $ (Pula: ${currentStake * 2} $)</span>
+              </div>
+              <div class="pvp-bet-tray">
+                ${chipsList.map(c => `<button class="pvp-chip-btn" style="background:${c.bg};" data-add-chip="${c.val}">+${c.val}</button>`).join('')}
+                <button class="action-btn" id="clearTableBetBtn" style="padding:8px 12px;">Wyczyść</button>
+              </div>
+            </div>
+            <button class="action-btn spin-btn" id="confirmTableBetBtn" style="padding:12px 32px; font-size:15px;" ${currentStake < 5 ? 'disabled' : ''}>
+              Postaw ${currentStake} $ i Graj!
+            </button>
+          `;
+
+          document.getElementById('betStageBack').onclick = () => switchView('menu');
+          document.getElementById('clearTableBetBtn').onclick = () => {
+            currentStake = 0;
+            renderBetStage();
+          };
+          feltEl.querySelectorAll('[data-add-chip]').forEach(btn => {
+            btn.onclick = () => {
+              const v = parseInt(btn.dataset.addChip, 10);
+              if (currentStake + v > balance) {
+                if (typeof playLoseSound === 'function') playLoseSound();
+                return;
+              }
+              currentStake += v;
+              if (typeof playSoftChipPlace === 'function') playSoftChipPlace(1.15);
+              renderBetStage();
+            };
+          });
+          document.getElementById('confirmTableBetBtn').onclick = () => {
+            if (currentStake < 5 || balance < currentStake) return;
+            onBetConfirmed(currentStake);
+          };
+        }
+
+        renderBetStage();
+      }
+
+      // Podpinamy fazę wykładania żetonów pod przyciski "Graj z Botem" (Coinflip, PKN, TTT)
+      setTimeout(() => {
+        const cards = [
+          { input: 'pvpBetCoin', title: 'Coinflip 1v1 VIP' },
+          { input: 'pvpBetRps',  title: 'Papier Kamień Nożyce 1v1' },
+          { input: 'pvpBetTtt',  title: 'Kółko i Krzyżyk 1v1' }
+        ];
+        cards.forEach(({ input, title }) => {
+          const inp = document.getElementById(input);
+          if (!inp) return;
+          const card = inp.closest('.pvp-card');
+          const botBtn = card && card.querySelector('.pvp-bot-btn');
+          if (!botBtn || !botBtn.onclick) return;
+
+          const origClick = botBtn.onclick;
+          botBtn.onclick = () => {
+            openOnTableBetting(title, (chosenStake) => {
+              inp.value = chosenStake;
+              origClick();
+            });
+          };
+        });
+      }, 650);
+    })();
+
+    // ==========================================
+    // 31. VELORA LOTTO (KUPON 6 Z 49 + LOSOWANIE CO 30 MIN + KRUPIERKA)
+    // ==========================================
+    (function initVeloraLotto() {
+      const topStats = document.querySelector('header .top-stats');
+      if (!topStats) return;
+
+      // 1. Przycisk "Lotto" w górnym pasku z ikonką SVG i odliczaniem
+      const lottoNavBtn = document.createElement('button');
+      lottoNavBtn.className = 'icon-btn';
+      lottoNavBtn.id = 'openLottoBtn';
+      lottoNavBtn.innerHTML = `
+        <svg class="top-svg-icon" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9"/>
+          <circle cx="9" cy="10" r="1.5" fill="currentColor"/>
+          <circle cx="15" cy="10" r="1.5" fill="currentColor"/>
+          <circle cx="12" cy="15" r="1.5" fill="currentColor"/>
+        </svg>
+        <span id="lottoTopTimer">Lotto 30:00</span>
+      `;
+      const partyBtn = document.getElementById('openPartyBtn');
+      topStats.insertBefore(lottoNavBtn, partyBtn || topStats.firstChild);
+
+      // 2. Sekcja widoku Lotto
+      const lottoSection = document.createElement('section');
+      lottoSection.id = 'lottoView';
+      lottoSection.className = 'view-hidden';
+      lottoSection.innerHTML = `
+        <div style="width:100%; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div style="display:flex; align-items:center; gap:14px;">
+            <button class="action-btn" id="lottoBackBtn">← Powrót do Menu</button>
+            <strong style="font-size:18px; color:#fce397;" id="lottoJackpotHeader">KUMULACJA: 50 000 $</strong>
+          </div>
+          <div class="pvp-vs-pill" id="lottoCountdownPill">Następne losowanie za: 30:00</div>
+        </div>
+
+        <div class="lotto-layout">
+          <!-- LEWA STRONA: KARTKA KUPONU -->
+          <div class="lotto-paper-card">
+            <div class="lotto-paper-header">
+              <div>
+                <h3 style="margin:0; font-family:Georgia,serif; color:#8c6812;">VELORA LOTTO 6 z 49</h3>
+                <span style="font-size:11.5px; color:#475569;">Zaznacz 6 liczb • Koszt kuponu: <strong>50 $</strong></span>
+              </div>
+              <button class="action-btn" id="lottoQuickPickBtn" style="padding:6px 10px; font-size:11.5px;">Chybił-Trafił</button>
+            </div>
+            <div class="lotto-grid-49" id="lottoGrid49"></div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+              <span style="font-size:12.5px; font-weight:800; color:#334155;" id="lottoSelectedInfo">Wybrano: 0 / 6</span>
+              <button class="action-btn spin-btn" id="lottoBuyBtn" disabled>Kup Kupon (50 $)</button>
+            </div>
+            <div style="margin-top:12px; padding-top:10px; border-top:1px dashed #cbd5e1;">
+              <div style="font-size:11.5px; font-weight:800; color:#475569; margin-bottom:6px;">TWOJE KUPONY NA TO LOSOWANIE:</div>
+              <div id="lottoMyTicketsList" style="display:flex; flex-direction:column; gap:5px; max-height:110px; overflow-y:auto; font-size:12px;">
+                <span style="color:#64748b;">Brak kupionych kuponów.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- PRAWA STRONA: STUDIO LOSOWANIA Z KRUPIERKĄ I BĘBNEM -->
+          <div class="lotto-studio-card">
+            <div style="font-size:13px; font-weight:800; color:#fce397;" id="lottoDealerSpeech">
+              Krupierka: „Zaznacz swoje 6 szczęśliwych liczb — losujemy co 30 minut!”
+            </div>
+            <div class="lotto-stage-row">
+              <!-- Krupierka SVG -->
+              <svg width="104" height="120" viewBox="0 0 120 135" id="lottoCroupierSvg">
+                <circle cx="60" cy="34" r="18" fill="#f5cfa0" stroke="#3d2800" stroke-width="2"/>
+                <path d="M40 30 Q60 6 80 30 Q84 48 76 52 Q60 44 44 52 Q36 48 40 30Z" fill="#2c1608"/>
+                <path d="M26 130 C26 70, 94 70, 94 130 Z" fill="#7f1d1d" stroke="#d4af37" stroke-width="2.5"/>
+                <polygon points="52,72 68,72 60,94" fill="#fff"/>
+                <polygon points="56,74 64,74 60,80" fill="#d4af37"/>
+              </svg>
+              <!-- Maszyna losująca (bęben z kulkami) -->
+              <canvas id="lottoDrumCanvas" width="210" height="210"></canvas>
+            </div>
+
+            <div class="lotto-drawn-tray" id="lottoDrawnTray">
+              <div class="lotto-ball-empty"></div><div class="lotto-ball-empty"></div>
+              <div class="lotto-ball-empty"></div><div class="lotto-ball-empty"></div>
+              <div class="lotto-ball-empty"></div><div class="lotto-ball-empty"></div>
+            </div>
+
+            <div style="font-size:11.5px; color:#cbb98c; text-align:center;">
+              Wygrane: <strong>2 traf.</strong> = 50$ • <strong>3 traf.</strong> = 350$ • <strong>4 traf.</strong> = 2 500$ • <strong>5 traf.</strong> = 15 000$ • <strong>6 traf.</strong> = KUMULACJA!
+            </div>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(lottoSection);
+      if (typeof views !== 'undefined') views.lotto = lottoSection;
+
+      lottoNavBtn.onclick = () => {
+        if (typeof switchView === 'function') {
+          switchView('lotto');
+          const brand = document.getElementById('headerBrand');
+          if (brand) brand.textContent = '♦ Velora Lotto 6 z 49';
+        }
+      };
+      document.getElementById('lottoBackBtn').onclick = () => switchView('menu');
+
+      // 3. Siatka 1..49
+      let selectedNums = [];
+      let myTickets = [];
+      const gridEl = document.getElementById('lottoGrid49');
+      const buyBtn = document.getElementById('lottoBuyBtn');
+      const selInfo = document.getElementById('lottoSelectedInfo');
+
+      function renderGrid() {
+        gridEl.innerHTML = '';
+        for (let i = 1; i <= 49; i++) {
+          const b = document.createElement('button');
+          b.className = 'lotto-num-cell' + (selectedNums.includes(i) ? ' selected' : '');
+          b.textContent = String(i);
+          b.onclick = () => {
+            if (selectedNums.includes(i)) {
+              selectedNums = selectedNums.filter(n => n !== i);
+            } else if (selectedNums.length < 6) {
+              selectedNums.push(i);
+              if (typeof playSoftChipPlace === 'function') playSoftChipPlace(1.25);
+            }
+            renderGrid();
+          };
+          gridEl.appendChild(b);
+        }
+        selInfo.textContent = `Wybrano: ${selectedNums.length} / 6`;
+        buyBtn.disabled = selectedNums.length !== 6;
+      }
+      renderGrid();
+
+      document.getElementById('lottoQuickPickBtn').onclick = () => {
+        const pool = Array.from({ length: 49 }, (_, i) => i + 1);
+        selectedNums = [];
+        for (let i = 0; i < 6; i++) selectedNums.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+        selectedNums.sort((a, b) => a - b);
+        if (typeof playSoftChipPlace === 'function') playSoftChipPlace(1.1);
+        renderGrid();
+      };
+
+      function renderMyTickets() {
+        const listEl = document.getElementById('lottoMyTicketsList');
+        if (myTickets.length === 0) {
+          listEl.innerHTML = '<span style="color:#64748b;">Brak kupionych kuponów.</span>';
+          return;
+        }
+        listEl.innerHTML = myTickets.map((arr, idx) =>
+          `<div style="background:#fff; border:1px solid #d4af37; border-radius:6px; padding:4px 8px; font-weight:800; color:#1e293b;">
+            Kupon #${idx + 1}: <span style="color:#b91c1c;">${arr.join(' • ')}</span>
+          </div>`
+        ).join('');
+      }
+
+      // 4. Animacja bębna z kulkami (Canvas)
+      const drumCanvas = document.getElementById('lottoDrumCanvas');
+      const dCtx = drumCanvas.getContext('2d');
+      let drumSpinningFast = false;
+      let drumAngle = 0;
+      const drumBalls = Array.from({ length: 18 }, (_, i) => ({
+        x: 105 + (Math.random() - 0.5) * 90,
+        y: 105 + (Math.random() - 0.5) * 90,
+        vx: (Math.random() - 0.5) * 3,
+        vy: (Math.random() - 0.5) * 3,
+        num: ((i * 3) % 49) + 1
+      }));
+
+      function animateDrum() {
+        requestAnimationFrame(animateDrum);
+        if (lottoSection.classList.contains('view-hidden')) return;
+
+        drumAngle += drumSpinningFast ? 0.14 : 0.015;
+        dCtx.clearRect(0, 0, 210, 210);
+
+        // Szkło bębna
+        dCtx.save();
+        dCtx.beginPath(); dCtx.arc(105, 105, 86, 0, Math.PI * 2);
+        dCtx.fillStyle = 'rgba(255, 255, 255, 0.08)'; dCtx.fill();
+        dCtx.lineWidth = 6; dCtx.strokeStyle = '#d4af37'; dCtx.stroke();
+
+        // Obracające się łopatki w środku
+        dCtx.translate(105, 105);
+        dCtx.rotate(drumAngle);
+        dCtx.strokeStyle = 'rgba(252, 227, 151, 0.38)';
+        dCtx.lineWidth = 4;
+        dCtx.beginPath(); dCtx.moveTo(-80, 0); dCtx.lineTo(80, 0); dCtx.moveTo(0, -80); dCtx.lineTo(0, 80); dCtx.stroke();
+        dCtx.restore();
+
+        // Odbijające się kulki
+        const speedMult = drumSpinningFast ? 2.4 : 0.35;
+        for (const b of drumBalls) {
+          b.x += b.vx * speedMult;
+          b.y += b.vy * speedMult;
+          if (drumSpinningFast) { b.vx += (Math.random() - 0.5) * 0.6; b.vy += (Math.random() - 0.5) * 0.6; }
+          const dx = b.x - 105, dy = b.y - 105, dist = Math.hypot(dx, dy);
+          if (dist > 70) {
+            const nx = dx / dist, ny = dy / dist;
+            b.x = 105 + nx * 70; b.y = 105 + ny * 70;
+            const dot = b.vx * nx + b.vy * ny;
+            b.vx -= 2 * dot * nx; b.vy -= 2 * dot * ny;
+          }
+          dCtx.beginPath(); dCtx.arc(b.x, b.y, 11, 0, Math.PI * 2);
+          dCtx.fillStyle = '#facc15'; dCtx.fill();
+          dCtx.strokeStyle = '#854d0e'; dCtx.lineWidth = 1.5; dCtx.stroke();
+          dCtx.fillStyle = '#111'; dCtx.font = 'bold 9px Segoe UI'; dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
+          dCtx.fillText(String(b.num), b.x, b.y + 0.5);
+        }
+      }
+      animateDrum();
+
+      // 5. Powiadomienie wzywające na losowanie
+      function showLottoCallNotification() {
+        const old = document.querySelector('.lotto-call-toast');
+        if (old) old.remove();
+        const box = document.createElement('div');
+        box.className = 'lotto-call-toast';
+        box.innerHTML = `
+          <strong style="color:#fce397; font-size:14px;">VELORA LOTTO — LOSOWANIE NA ŻYWO!</strong>
+          <span style="font-size:12.5px; color:#e2e8f0;">Krupierka właśnie uruchamia maszynę losującą! Sprawdź, czy trafiłeś 6!</span>
+          <div style="display:flex; gap:8px;">
+            <button class="action-btn spin-btn" id="goWatchLottoBtn" style="flex:1; padding:7px;">Oglądaj na żywo</button>
+            <button class="action-btn" id="dismissLottoToast" style="padding:7px 10px;">✕</button>
+          </div>
+        `;
+        document.body.appendChild(box);
+        document.getElementById('goWatchLottoBtn').onclick = () => {
+          box.remove();
+          lottoNavBtn.click();
+        };
+        document.getElementById('dismissLottoToast').onclick = () => box.remove();
+        setTimeout(() => box && box.remove(), 14000);
+      }
+
+      // 6. Podpięcie pod Socket.io
+      const waitSock = setInterval(() => {
+        if (!window.veloraSocket) return;
+        clearInterval(waitSock);
+        const socket = window.veloraSocket;
+
+        buyBtn.onclick = () => {
+          if (selectedNums.length !== 6) return;
+          if (balance < 50) { if (typeof playLoseSound === 'function') playLoseSound(); return; }
+          balance -= 50;
+          if (typeof updateSharedUI === 'function') updateSharedUI();
+          socket.emit('lotto:buy_ticket', { numbers: [...selectedNums].sort((a, b) => a - b) });
+        };
+
+        socket.on('lotto:ticket_confirmed', ({ numbers }) => {
+          myTickets.push(numbers);
+          selectedNums = [];
+          renderGrid();
+          renderMyTickets();
+          if (typeof playSoftChipPlace === 'function') playSoftChipPlace(1.3);
+        });
+
+        socket.on('lotto:state', (st) => {
+          const m = Math.floor(st.timeLeft / 60);
+          const s = st.timeLeft % 60;
+          const timeStr = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+          document.getElementById('lottoTopTimer').textContent = `Lotto ${timeStr}`;
+          document.getElementById('lottoCountdownPill').textContent = st.drawing ? 'TRWA LOSOWANIE NA ŻYWO!' : `Następne losowanie za: ${timeStr}`;
+          document.getElementById('lottoJackpotHeader').textContent = `KUMULACJA: ${st.jackpot.toLocaleString('pl-PL')} $`;
+        });
+
+        socket.on('lotto:draw_start', ({ numbers }) => {
+          if (typeof currentView !== 'undefined' && currentView !== 'lotto') {
+            showLottoCallNotification();
+          }
+          drumSpinningFast = true;
+          const tray = document.getElementById('lottoDrawnTray');
+          const speech = document.getElementById('lottoDealerSpeech');
+          speech.textContent = 'Krupierka: „Bęben w ruchu! Zaczynamy losowanie 6 liczb!”';
+          tray.innerHTML = Array(6).fill('<div class="lotto-ball-empty"></div>').join('');
+
+          // Wypadanie 6 kul po kolei co 1.8 sekundy
+          numbers.forEach((num, idx) => {
+            setTimeout(() => {
+              const slots = tray.children;
+              if (slots[idx]) {
+                const ball = document.createElement('div');
+                ball.className = 'lotto-ball-out';
+                ball.textContent = String(num);
+                tray.replaceChild(ball, slots[idx]);
+              }
+              if (typeof playSoftChipPlace === 'function') playSoftChipPlace(1.1 + idx * 0.08);
+              speech.textContent = `Krupierka: „Wylatuje kula numer ${num}!”`;
+            }, (idx + 1) * 1800);
+          });
+
+          setTimeout(() => {
+            drumSpinningFast = false;
+            speech.textContent = `Krupierka: „Wylosowane liczby: ${numbers.join(', ')}! Sprawdzamy kupony!”`;
+          }, 12200);
+        });
+
+        socket.on('lotto:payout', ({ totalWon, bestHits }) => {
+          balance += totalWon;
+          if (typeof recordGameStat === 'function') recordGameStat(50, totalWon);
+          if (typeof updateSharedUI === 'function') updateSharedUI();
+          if (typeof playWinSound === 'function') playWinSound(bestHits >= 4);
+          if (typeof launchConfetti === 'function') launchConfetti(bestHits >= 4 ? 120 : 60);
+          document.getElementById('lottoDealerSpeech').innerHTML =
+            `<span style="color:#4cff88;">🎉 GRATULACJE! Trafiono ${bestHits} liczb — wygrywasz +${totalWon} $!</span>`;
+        });
+
+        socket.on('lotto:round_finished', () => {
+          myTickets = [];
+          renderMyTickets();
+        });
+      }, 300);
+    })();
+
+    // ==========================================
+    // 32. HOTFIX RULETKI PARTY (ODBLOKOWANIE KOŁA I WYJŚCIA)
+    // ==========================================
+    (function initRoulettePartyHotfix() {
+      // 1. Zabezpieczenie: zawsze pozwól wyjść z ruletki przyciskiem Powrót
+      const backBtn = document.getElementById('backToMenuBtn') || document.querySelector('#rouletteView .back-btn, header .back-btn');
+      if (backBtn) {
+        backBtn.addEventListener('click', () => {
+          if (typeof currentView !== 'undefined' && currentView === 'roulette') {
+            if (typeof isSpinning !== 'undefined') isSpinning = false;
+            if (typeof switchView === 'function') switchView('menu');
+          }
+        }, true);
+      }
+
+      // 2. Auto-odblokowanie po zakończeniu rundy na serwerze
+      const waitSock = setInterval(() => {
+        if (!window.veloraSocket) return;
+        clearInterval(waitSock);
+        const socket = window.veloraSocket;
+
+        socket.on('roulette:unlock', () => {
+          if (typeof isSpinning !== 'undefined') isSpinning = false;
+          const spinBtn = document.getElementById('spinBtn');
+          if (spinBtn) spinBtn.disabled = false;
+        });
+
+        // Awaryjne odblokowanie po 11s, jeśli animacja koła rzuciła błąd
+        socket.on('roulette:spin_result', () => {
+          setTimeout(() => {
+            if (typeof isSpinning !== 'undefined' && isSpinning) {
+              isSpinning = false;
+              const spinBtn = document.getElementById('spinBtn');
+              if (spinBtn) spinBtn.disabled = false;
+            }
+          }, 11000);
+        });
+      }, 300);
     })();
 
 

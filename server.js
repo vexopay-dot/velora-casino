@@ -72,8 +72,9 @@ function startPartyRouletteLoop(partyId) {
       party.spinning = true;
       const winningIndex = Math.floor(Math.random() * 37);
       party.members.forEach(m => {
-        io.to(m.id).emit('roulette:timer', { timeLeft: 0, spinning: true });
+        // Najpierw wynik spinu, żeby isSpinning nie zablokowało startu koła!
         io.to(m.id).emit('roulette:spin_result', { winningIndex });
+        io.to(m.id).emit('roulette:timer', { timeLeft: 0, spinning: true });
       });
 
       setTimeout(() => {
@@ -81,9 +82,13 @@ function startPartyRouletteLoop(partyId) {
         if (!activeP) return;
         activeP.spinning = false;
         activeP.timeLeft = 15;
-        activeP.members.forEach(m => { m.bets = {}; });
+        activeP.members.forEach(m => {
+          m.bets = {};
+          io.to(m.id).emit('roulette:unlock');
+        });
         broadcastParty(partyId);
       }, 10000);
+
     }
   }, 1000);
 }
@@ -174,6 +179,100 @@ setInterval(() => {
 }, 100);
 
 // ==========================================
+// GLOBALNY SILNIK VELORA LOTTO (CO 30 MINUT)
+// ==========================================
+const LOTTO_INTERVAL_SEC = 30 * 60; // 30 minut (1800 sekund)
+const lottoState = {
+  roundId: 1,
+  timeLeft: LOTTO_INTERVAL_SEC,
+  jackpot: 50000,
+  drawing: false,
+  lastNumbers: [],
+  tickets: new Map() // socketId -> [ [n1,n2,n3,n4,n5,n6], ... ]
+};
+
+function getLottoPayload() {
+  let totalTickets = 0;
+  for (const arr of lottoState.tickets.values()) totalTickets += arr.length;
+  return {
+    roundId: lottoState.roundId,
+    timeLeft: lottoState.timeLeft,
+    jackpot: lottoState.jackpot,
+    drawing: lottoState.drawing,
+    lastNumbers: lottoState.lastNumbers,
+    totalTickets
+  };
+}
+
+setInterval(() => {
+  if (lottoState.drawing) return;
+  lottoState.timeLeft--;
+
+  if (lottoState.timeLeft <= 0) {
+    lottoState.drawing = true;
+    const pool = Array.from({ length: 49 }, (_, i) => i + 1);
+    const drawn = [];
+    for (let i = 0; i < 6; i++) {
+      const idx = Math.floor(Math.random() * pool.length);
+      drawn.push(pool.splice(idx, 1)[0]);
+    }
+    lottoState.lastNumbers = drawn;
+
+    io.emit('lotto:draw_start', {
+      roundId: lottoState.roundId,
+      numbers: drawn,
+      jackpot: lottoState.jackpot
+    });
+
+    setTimeout(() => {
+      let anyJackpotWinner = false;
+      const winnersSummary = [];
+
+      for (const [sid, userTickets] of lottoState.tickets.entries()) {
+        const u = users.get(sid);
+        let totalWon = 0;
+        let bestHits = 0;
+
+        for (const nums of userTickets) {
+          const hits = nums.filter(n => drawn.includes(n)).length;
+          if (hits > bestHits) bestHits = hits;
+          if (hits === 2) totalWon += 50;
+          else if (hits === 3) totalWon += 350;
+          else if (hits === 4) totalWon += 2500;
+          else if (hits === 5) totalWon += 15000;
+          else if (hits === 6) {
+            totalWon += lottoState.jackpot;
+            anyJackpotWinner = true;
+          }
+        }
+
+        if (totalWon > 0) {
+          io.to(sid).emit('lotto:payout', {
+            roundId: lottoState.roundId,
+            totalWon,
+            bestHits,
+            numbers: drawn
+          });
+          if (u) winnersSummary.push({ nick: u.nick, totalWon, bestHits });
+        }
+      }
+
+      if (anyJackpotWinner) lottoState.jackpot = 50000;
+      else lottoState.jackpot += 5000;
+
+      lottoState.tickets.clear();
+      lottoState.roundId++;
+      lottoState.timeLeft = LOTTO_INTERVAL_SEC;
+      lottoState.drawing = false;
+
+      io.emit('lotto:round_finished', { winners: winnersSummary, state: getLottoPayload() });
+    }, 13000);
+  } else {
+    io.emit('lotto:state', getLottoPayload());
+  }
+}, 1000);
+
+// ==========================================
 // OBSŁUGA POŁĄCZEŃ SOCKET.IO
 // ==========================================
 io.on('connection', (socket) => {
@@ -184,6 +283,7 @@ io.on('connection', (socket) => {
     users.set(socket.id, { nick, partyId: null, balance, biggestWin, title: null, rank: 'Brąz' });
     socket.emit('chat:history', chatHistory);
     socket.emit('crash:state', getCrashPayload());
+    socket.emit('lotto:state', getLottoPayload());
     broadcastLeaderboard();
   });
 
@@ -473,6 +573,23 @@ io.on('connection', (socket) => {
     const receiver = users.get(targetId);
     io.to(targetId).emit('transfer:received', { fromNick: sender.nick, amount: val });
     socket.emit('transfer:sent', { toNick: receiver.nick, amount: val });
+  });
+
+  // ==========================================
+  // VELORA LOTTO: KUPOWANIE KUPONU
+  // ==========================================
+  socket.on('lotto:buy_ticket', ({ numbers }) => {
+    if (lottoState.drawing) return socket.emit('lotto:error', 'Trwa losowanie — poczekaj na nową rundę!');
+    if (!Array.isArray(numbers) || numbers.length !== 6) return;
+    const clean = [...new Set(numbers.map(n => parseInt(n, 10)).filter(n => n >= 1 && n <= 49))];
+    if (clean.length !== 6) return;
+
+    if (!lottoState.tickets.has(socket.id)) lottoState.tickets.set(socket.id, []);
+    lottoState.tickets.get(socket.id).push(clean);
+    lottoState.jackpot += 35;
+
+    socket.emit('lotto:ticket_confirmed', { numbers: clean, myCount: lottoState.tickets.get(socket.id).length });
+    io.emit('lotto:state', getLottoPayload());
   });
 
   socket.on('disconnect', () => {
