@@ -2720,7 +2720,8 @@
     }
 
     /* === WYŁĄCZENIE STAREGO LOADING SCREENA === */
-    #royal-splash { display: none !important; }
+body.web-download-only > *:not(#velora-landing) { display: none !important; }
+
 
     /* === NOWY EKRAN STARTOWY (LOGO + DOWNLOAD + ANIMOWANE TŁO) === */
     #velora-landing {
@@ -11986,16 +11987,21 @@ window.veloraActiveParty = party;
     })();
 
     // ==========================================
-    // 34. EKRAN STARTOWY (LOGO + PRZYCISK DOWNLOAD + ANIMOWANE TŁO)
+    // 34. STRONA POBIERANIA (PRZEGLĄDARKA) vs APLIKACJA (.EXE)
     // ==========================================
-    (function initVeloraLandingScreen() {
-      document.body.classList.add('splash-loading');
+    (function initVeloraDownloadGate() {
+      // Wykrywa, czy gra została odpalona z zainstalowanej aplikacji (.exe)
+      const isDesktopApp =
+        navigator.userAgent.includes('Electron') ||
+        window.location.search.includes('app=1');
 
-      let deferredInstallPrompt = null;
-      window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        deferredInstallPrompt = e;
-      });
+      // Jeśli to aplikacja .exe -> nic nie blokujemy, leci normalny loading screen i gra!
+      if (isDesktopApp) return;
+
+      // Jeśli to zwykła przeglądarka -> blokujemy grę i pokazujemy tylko ekran instalacji
+      document.body.classList.add('web-download-only', 'splash-loading');
+
+      const EXE_DOWNLOAD_URL = 'WKLEJ_TUTAJ_LINK_DO_TWOJEGO_EXE_Z_GITHUB_RELEASES';
 
       const landing = document.createElement('div');
       landing.id = 'velora-landing';
@@ -12008,55 +12014,32 @@ window.veloraActiveParty = party;
             <img src="logo.png" alt="Velora Casino" class="landing-logo-img" />
           </div>
           <h1 class="landing-title">Velora Casino</h1>
-          <p class="landing-subtitle">Multiplayer • Ruletka • 1v1 • Skrzynki • Lotto</p>
+          <p class="landing-subtitle">Oficjalna aplikacja na PC • Multiplayer • Ruletka • 1v1 • Lotto</p>
           <div class="landing-actions">
-            <button class="landing-play-btn" id="landingEnterBtn">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-              <span>Wejdź do Kasyna</span>
-            </button>
-            <button class="landing-dl-btn" id="landingDownloadBtn">
+            <button class="landing-play-btn" id="landingDownloadBtn" style="padding:17px 38px; font-size:16px;">
               <svg class="landing-dl-icon" viewBox="0 0 24 24">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
                 <polyline points="7 10 12 15 17 10"/>
                 <line x1="12" y1="15" x2="12" y2="3"/>
               </svg>
-              <span>Download</span>
+              <span>Zainstaluj (.exe)</span>
             </button>
           </div>
-          <div class="landing-dl-hint" id="landingDlHint"></div>
+          <div class="landing-dl-hint" id="landingDlHint">Wymagany system Windows 10 / 11 (64-bit)</div>
         </div>
       `;
       document.body.appendChild(landing);
 
-      // Wejście do gry
-      document.getElementById('landingEnterBtn').addEventListener('click', () => {
-        if (typeof playSoftChipPlace === 'function') playSoftChipPlace(1.2);
-        landing.classList.add('fade-out');
-        document.body.classList.remove('splash-loading');
-        setTimeout(() => {
-          landing.remove();
-          if (typeof playerProfile !== 'undefined' && !playerProfile.nick) {
-            const ob = document.getElementById('onboardingModal');
-            if (ob) ob.classList.remove('view-hidden');
-          }
-        }, 650);
-      });
-
-      // Przycisk Download (instalacja aplikacji lub instrukcja)
-      document.getElementById('landingDownloadBtn').addEventListener('click', async () => {
+      document.getElementById('landingDownloadBtn').addEventListener('click', () => {
         const hint = document.getElementById('landingDlHint');
-        if (typeof playSoftChipPlace === 'function') playSoftChipPlace(1.1);
-
-        if (deferredInstallPrompt) {
-          deferredInstallPrompt.prompt();
-          const choice = await deferredInstallPrompt.userChoice;
-          if (choice.outcome === 'accepted') {
-            hint.textContent = 'Instalowanie Velora Casino na Twoim urządzeniu...';
-          }
-          deferredInstallPrompt = null;
-        } else {
-          hint.textContent = 'Aby zainstalować: kliknij ikonę instalacji w pasku adresu przeglądarki (PC) lub „Dodaj do ekranu głównego” (telefon).';
+        if (EXE_DOWNLOAD_URL.includes('WKLEJ_TUTAJ')) {
+          hint.style.color = '#ff6b6b';
+          hint.textContent = 'Najpierw wrzuć plik .exe na GitHub Releases i wklej jego link w index.html!';
+          return;
         }
+        hint.style.color = '#4cff88';
+        hint.textContent = 'Pobieranie instalatora VeloraCasino-Setup.exe... Po pobraniu uruchom plik!';
+        window.location.href = EXE_DOWNLOAD_URL;
       });
     })();
 
