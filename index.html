@@ -6326,7 +6326,147 @@
           const counts = {};
           while (cells.length < 9) {
             const pick = others[Math.floor(Math.random() * others.length)];
-            counts[pick.icon] = (counts
+                       counts[pick.icon] = (counts[pick.icon] || 0) + 1;
+            if (counts[pick.icon] <= 2) cells.push(pick);
+          }
+        } else {
+          const counts = {};
+          while (cells.length < 9) {
+            const pick = tier.symbols[Math.floor(Math.random() * tier.symbols.length)];
+            counts[pick.icon] = (counts[pick.icon] || 0) + 1;
+            if (counts[pick.icon] <= 2) cells.push(pick);
+          }
+        }
+
+        // Przetasowanie 9 pól
+        for (let i = cells.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [cells[i], cells[j]] = [cells[j], cells[i]];
+        }
+
+        return { cells, winSym };
+      }
+
+      function buyScratchTicket() {
+        if (ticketActive && !ticketRevealed) return;
+        if (balance < selectedTier.price) {
+          statusBar.textContent = 'Za mało środków na tę zdrapkę! Wybierz tańszą lub zarób w zakładce Zarabiaj.';
+          if (typeof playLoseSound === 'function') playLoseSound();
+          return;
+        }
+
+        balance -= selectedTier.price;
+        ticketActive = true;
+        ticketRevealed = false;
+        if (typeof updateSharedUI === 'function') updateSharedUI();
+        if (typeof playSoftChipPlace === 'function') playSoftChipPlace(1.15);
+
+        const { cells, winSym } = generateTicketCells(selectedTier);
+        currentCells = cells;
+        currentWinSymbol = winSym;
+        currentWinAmount = winSym ? winSym.prize : 0;
+
+        gridEl.innerHTML = '';
+        cells.forEach(c => {
+          const cellEl = document.createElement('div');
+          cellEl.className = 'scratch-cell';
+          cellEl.dataset.icon = c.icon;
+          cellEl.innerHTML = `<span class="scratch-cell-icon">${c.icon}</span><span class="scratch-cell-val">${c.prize} $</span>`;
+          gridEl.appendChild(cellEl);
+        });
+
+        paintFoil();
+        lockedOverlay.classList.add('view-hidden');
+        buyBtn.disabled = true;
+        revealAllBtn.disabled = false;
+        document.getElementById('backToMenuBtn').disabled = true;
+        statusBar.textContent = 'Zdrapuj folię myszką (trzymaj lewy przycisk)!';
+        renderTierButtons();
+      }
+
+      function finishTicketReveal() {
+        if (!ticketActive || ticketRevealed) return;
+        ticketRevealed = true;
+        isDrawing = false;
+        canvas.style.opacity = '0';
+        revealAllBtn.disabled = true;
+        buyBtn.disabled = false;
+        document.getElementById('backToMenuBtn').disabled = false;
+
+        if (currentWinSymbol) {
+          balance += currentWinAmount;
+          gridEl.querySelectorAll('.scratch-cell').forEach(el => {
+            if (el.dataset.icon === currentWinSymbol.icon) el.classList.add('win-match');
+          });
+          statusBar.innerHTML = `🎉 TRAFIONO 3x ${currentWinSymbol.icon}! Wygrywasz <strong style="color:#4cff88; margin-left:6px;">+${currentWinAmount} $</strong>!`;
+          if (typeof playWinSound === 'function') playWinSound(currentWinAmount >= selectedTier.price * 4);
+          if (typeof launchConfetti === 'function') launchConfetti(currentWinAmount >= selectedTier.price * 4 ? 110 : 60);
+        } else {
+          statusBar.textContent = 'Tym razem pusto — spróbuj szczęścia w kolejnej zdrapce!';
+          if (typeof playLoseSound === 'function') playLoseSound();
+        }
+
+        if (typeof recordGameStat === 'function') recordGameStat(selectedTier.price, currentWinAmount);
+        if (typeof updateSharedUI === 'function') updateSharedUI();
+        ticketActive = false;
+        renderTierButtons();
+      }
+
+      function checkScratchPercentage() {
+        const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+        let cleared = 0;
+        const totalPixels = canvas.width * canvas.height;
+        for (let i = 3; i < imgData.length; i += 64) {
+          if (imgData[i] < 128) cleared++;
+        }
+        const ratio = cleared / (totalPixels / 16);
+        if (ratio >= 0.62) finishTicketReveal();
+      }
+
+      function scratchAt(clientX, clientY) {
+        if (!ticketActive || ticketRevealed) return;
+        const rect = canvas.getBoundingClientRect();
+        const x = (clientX - rect.left) * (canvas.width / rect.width);
+        const y = (clientY - rect.top) * (canvas.height / rect.height);
+
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.beginPath();
+        ctx.arc(x, y, 22, 0, Math.PI * 2);
+        ctx.fill();
+
+        const now = performance.now();
+        if (now - lastScratchSound > 95) {
+          lastScratchSound = now;
+          if (typeof playWoodFretClick === 'function') playWoodFretClick(0.28);
+        }
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (!ticketActive || ticketRevealed) return;
+        isDrawing = true;
+        canvas.setPointerCapture(e.pointerId);
+        scratchAt(e.clientX, e.clientY);
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!isDrawing) return;
+        scratchAt(e.clientX, e.clientY);
+      });
+
+      canvas.addEventListener('pointerup', () => {
+        if (!isDrawing) return;
+        isDrawing = false;
+        checkScratchPercentage();
+      });
+
+      buyBtn.addEventListener('click', buyScratchTicket);
+      revealAllBtn.addEventListener('click', finishTicketReveal);
+
+      applySelectedTierUI();
+    })();
+
+  </script>
+
 
 
   </script>
