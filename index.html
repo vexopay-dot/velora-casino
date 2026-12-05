@@ -1873,11 +1873,19 @@
       filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.75));
       animation: chickenHop 0.35s ease;
     }
-    @keyframes chickenHop {
-      0% { transform: translateY(10px) scale(0.85); }
-      50% { transform: translateY(-22px) scale(1.1); }
-      100% { transform: translateY(0) scale(1); }
+     @keyframes chickenHop {
+      0%   { transform: translate(-138px, 0px) scale(0.95) rotate(-10deg); }
+      45%  { transform: translate(-69px, -58px) scale(1.2) rotate(14deg); }
+      80%  { transform: translate(0px, 6px) scale(1.1, 0.85) rotate(-4deg); }
+      100% { transform: translate(0px, 0px) scale(1) rotate(0deg); }
     }
+    .chicken-avatar.jumping {
+      animation: chickenHop 0.45s cubic-bezier(0.25, 0.9, 0.35, 1) forwards;
+    }
+    .chicken-avatar.idle-start {
+      animation: none;
+    }
+
 
     .chicken-controls-bar {
       width: 100%; background: linear-gradient(180deg, rgba(16, 18, 26, 0.92), rgba(8, 10, 16, 0.96));
@@ -1888,6 +1896,83 @@
       background: linear-gradient(180deg, #4ade80, #16a34a) !important;
       color: #052e16 !important; border-color: #bbf7d0 !important;
       padding: 15px 38px !important; font-size: 18px !important;
+    }
+
+    /* === SALA KASYNA 2.5D (MULTIPLAYER) === */
+    #hallView {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 24px 22px;
+      gap: 12px;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .hall-stage-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 980px;
+      border: 4px solid var(--gold);
+      border-radius: 22px;
+      overflow: hidden;
+      background: #130b24;
+      box-shadow: 0 26px 65px rgba(0, 0, 0, 0.88), 0 0 30px rgba(212, 175, 55, 0.25);
+    }
+
+    #hallCanvas {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .hall-hud-top {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .hall-pill {
+      background: rgba(8, 6, 16, 0.82);
+      border: 1.5px solid rgba(212, 175, 55, 0.65);
+      color: var(--gold-bright);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65);
+    }
+
+    .hall-interact-bar {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(180deg, rgba(16, 46, 30, 0.96), rgba(6, 18, 12, 0.98));
+      border: 2px solid var(--gold-bright);
+      border-radius: 999px;
+      padding: 8px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85), 0 0 20px rgba(252, 227, 151, 0.4);
+      z-index: 5;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .hall-interact-bar.hidden-prompt {
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 14px);
     }
 
 
@@ -5300,6 +5385,11 @@ document.body.classList.remove('splash-loading');
       }
 
       function renderQuestsUI() {
+        try {
+          const freshRaw = localStorage.getItem('velora_quests_v1');
+          if (freshRaw) questData = JSON.parse(freshRaw);
+        } catch (e) {}
+
         if (Date.now() >= questData.expiresAt) {
           questData = createFreshQuests();
           saveQuests();
@@ -5338,11 +5428,15 @@ document.body.classList.remove('splash-loading');
         });
       }
 
-      // Automatyczne podpięcie pod statystyki wszystkich gier
+       // Automatyczne podpięcie pod statystyki wszystkich gier
       const origRecordStat = window.recordGameStat;
       window.recordGameStat = function(wagered, wonAmount) {
         if (typeof origRecordStat === 'function') origRecordStat(wagered, wonAmount);
-        if (Date.now() >= questData.expiresAt) questData = createFreshQuests();
+        try {
+          const freshRaw = localStorage.getItem('velora_quests_v1');
+          if (freshRaw) questData = JSON.parse(freshRaw);
+        } catch (e) {}
+        if (!questData || Date.now() >= questData.expiresAt) questData = createFreshQuests();
         questData.items.forEach(q => {
           if (q.claimed) return;
           if (q.type === 'games') q.progress += 1;
@@ -5351,6 +5445,7 @@ document.body.classList.remove('splash-loading');
         });
         saveQuests();
       };
+
 
       // ==========================================
       // D. DARMOWE KOŁO FORTUNY CO 1 GODZINĘ
@@ -7775,7 +7870,8 @@ window.veloraActiveParty = party;
         startLane.className = 'chicken-lane start-lane';
         startLane.innerHTML = `
           <div style="font-size:12px; font-weight:800; color:#cbb98c;">START</div>
-          ${chStep === -1 ? '<div class="chicken-avatar">🐔</div>' : '<div></div>'}
+                 ${chStep === -1 ? '<div class="chicken-avatar idle-start">🐔</div>' : '<div></div>'}
+
           <div style="font-size:11px; color:#9aa0a6;">Bezpiecznie</div>
         `;
         viewport.appendChild(startLane);
@@ -7790,7 +7886,8 @@ window.veloraActiveParty = party;
 
           const charHtml = chBurnedAt === idx
             ? '<div class="chicken-avatar">🍗</div>'
-            : (chStep === idx ? '<div class="chicken-avatar">🐔</div>' : '<div></div>');
+                     : (chStep === idx ? '<div class="chicken-avatar jumping">🐔</div>' : '<div></div>');
+
 
           lane.innerHTML = `
             <div class="lane-mult-badge">${idx < chStep ? '🪙' : m + 'x'}</div>
@@ -8148,6 +8245,354 @@ window.veloraActiveParty = party;
           }
         });
       }, 300);
+    })();
+
+    // ==========================================
+    // 26. SALA KASYNA 2.5D (CHODZENIE + MULTIPLAYER + WSZYSTKIE GRY)
+    // ==========================================
+    (function initCasinoHall25D() {
+      const tabsBar = document.querySelector('.menu-tabs');
+      if (!tabsBar) return;
+
+      // 1. Przycisk zakładki "🏛️ Sala Kasyna" w Menu Głównym
+      const hallTabBtn = document.createElement('button');
+      hallTabBtn.className = 'menu-tab-btn';
+      hallTabBtn.id = 'tabHallBtn';
+      hallTabBtn.textContent = '🏛️ Sala Kasyna';
+      tabsBar.appendChild(hallTabBtn);
+
+      // 2. Widok Sali Kasyna
+      const hallSection = document.createElement('section');
+      hallSection.id = 'hallView';
+      hallSection.className = 'view-hidden';
+      hallSection.innerHTML = `
+        <div class="hall-stage-wrap">
+          <div class="hall-hud-top">
+            <span class="hall-pill">🕹️ Sterowanie: WASD / Strzałki • [E] Zagraj przy stole</span>
+            <span class="hall-pill" id="hallOnlineCount">👥 W sali: 1</span>
+          </div>
+          <canvas id="hallCanvas" width="980" height="580"></canvas>
+          <div class="hall-interact-bar hidden-prompt" id="hallInteractBar">
+            <span id="hallInteractLabel" style="font-weight:800; color:#fce397; font-size:13.5px;">Stoisko</span>
+            <button class="action-btn spin-btn" id="hallEnterGameBtn" style="padding:7px 16px; font-size:12px;">[E] Zagraj</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(hallSection);
+      if (typeof views !== 'undefined') views.hall = hallSection;
+
+      const canvas = document.getElementById('hallCanvas');
+      const ctx = canvas.getContext('2d');
+      const onlineCountEl = document.getElementById('hallOnlineCount');
+      const interactBar = document.getElementById('hallInteractBar');
+      const interactLabel = document.getElementById('hallInteractLabel');
+      const enterGameBtn = document.getElementById('hallEnterGameBtn');
+
+      // 3. Wszystkie 10 stanowisk gier rozmieszczone na sali
+      const STATIONS = [
+        { view: 'slots',     name: 'Automaty 777',       icon: '🎰', x: 70,  y: 75,  w: 150, h: 68, color: '#e91e63', accent: '#ff80ab' },
+        { view: 'roulette',  name: 'Europejska Ruletka', icon: '🎡', x: 295, y: 75,  w: 165, h: 74, color: '#147a3e', accent: '#d4af37' },
+        { view: 'blackjack', name: 'Blackjack VIP',      icon: '🃏', x: 525, y: 75,  w: 165, h: 74, color: '#0d5c2d', accent: '#fce397' },
+        { view: 'fortune',   name: 'Koło Fortuny',       icon: '🎯', x: 760, y: 75,  w: 145, h: 74, color: '#6a1b9a', accent: '#ffd54f' },
+
+        { view: 'plinko',    name: 'Plinko 3D',          icon: '🔺', x: 70,  y: 255, w: 135, h: 76, color: '#1565c0', accent: '#4fc3f7' },
+        { view: 'crash',     name: 'Crash Multiplayer',  icon: '🚀', x: 775, y: 255, w: 135, h: 76, color: '#b71c1c', accent: '#ff8a80' },
+
+        { view: 'dice',      name: 'Dice 0–100',         icon: '🎲', x: 95,  y: 445, w: 145, h: 70, color: '#283593', accent: '#9fa8da' },
+        { view: 'mines',     name: 'Mines VIP',          icon: '💣', x: 300, y: 445, w: 145, h: 70, color: '#2e7d32', accent: '#69f0ae' },
+        { view: 'scratch',   name: 'Zdrapki VIP',        icon: '🎫', x: 525, y: 445, w: 145, h: 70, color: '#8c6812', accent: '#fce397' },
+        { view: 'chicken',   name: 'Chicken Road',       icon: '🐔', x: 740, y: 445, w: 145, h: 70, color: '#d84315', accent: '#ffab91' }
+      ];
+
+      // Stan lokalnego gracza i innych graczy online
+      const myPlayer = { x: 490, y: 300, dir: 'down', walkTick: 0 };
+      const remotePlayers = new Map();
+      const chatBubbles = new Map(); // nick -> { text, until }
+      const keys = {};
+      let nearestStation = null;
+      let lastEmitTime = 0;
+      let inHall = false;
+
+      function enterHall() {
+        if (typeof switchView === 'function') {
+          switchView('hall');
+          const brand = document.getElementById('headerBrand');
+          if (brand) brand.textContent = '♦ Sala Kasyna 2.5D';
+        }
+        inHall = true;
+        if (window.veloraSocket) {
+          window.veloraSocket.emit('hall:join', {
+            nick: playerProfile.nick || 'Gracz',
+            avatar: playerProfile.avatarType === 'emoji' ? playerProfile.avatarValue : '🎩',
+            x: myPlayer.x,
+            y: myPlayer.y
+          });
+        }
+      }
+
+      function leaveHall() {
+        if (!inHall) return;
+        inHall = false;
+        if (window.veloraSocket) window.veloraSocket.emit('hall:leave');
+      }
+
+      hallTabBtn.addEventListener('click', enterHall);
+
+      // Wyjście z Sali po kliknięciu "← Menu"
+      const backBtn = document.getElementById('backToMenuBtn');
+      if (backBtn) backBtn.addEventListener('click', leaveHall);
+
+      function openNearestGame() {
+        if (!nearestStation || !inHall) return;
+        const targetView = nearestStation.view;
+        const targetName = nearestStation.name;
+        leaveHall();
+        if (typeof switchView === 'function') {
+          switchView(targetView);
+          const brand = document.getElementById('headerBrand');
+          if (brand) brand.textContent = `♦ ${targetName}`;
+        }
+      }
+      enterGameBtn.addEventListener('click', openNearestGame);
+
+      window.addEventListener('keydown', (e) => {
+        if (!inHall) return;
+        if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+        const k = e.key.toLowerCase();
+        if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) {
+          keys[k] = true;
+          e.preventDefault();
+        }
+        if ((k === 'e' || k === 'enter') && nearestStation) {
+          openNearestGame();
+        }
+      });
+
+      window.addEventListener('keyup', (e) => {
+        keys[e.key.toLowerCase()] = false;
+      });
+
+      // Podpięcie Socket.io dla innych graczy i dymków czatu
+      const waitSock = setInterval(() => {
+        if (!window.veloraSocket) return;
+        clearInterval(waitSock);
+        const socket = window.veloraSocket;
+
+        socket.on('hall:players', (list) => {
+          remotePlayers.clear();
+          (list || []).forEach(p => {
+            if (p.id !== socket.id) remotePlayers.set(p.id, p);
+          });
+          onlineCountEl.textContent = `👥 W sali: ${Math.max(1, (list || []).length)}`;
+        });
+
+        socket.on('hall:player_moved', (p) => {
+          if (p.id !== socket.id) remotePlayers.set(p.id, p);
+        });
+
+        socket.on('chat:message', ({ nick, text }) => {
+          chatBubbles.set(nick, { text: text.slice(0, 42), until: Date.now() + 5000 });
+        });
+      }, 300);
+
+      function collidesWithStation(nx, ny) {
+        const r = 15;
+        if (nx < 38 || nx > canvas.width - 38 || ny < 48 || ny > canvas.height - 32) return true;
+        for (const s of STATIONS) {
+          if (nx + r > s.x && nx - r < s.x + s.w && ny + r > s.y && ny - r < s.y + s.h) return true;
+        }
+        return false;
+      }
+
+      function drawPlayer(p, isMe, animTick) {
+        const bob = animTick > 0 ? Math.abs(Math.sin(animTick)) * 4 : 0;
+
+        // Cień pod postacią
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y + 14, 15, 7, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+        ctx.fill();
+
+        // Tułów (elegancki garnitur VIP)
+        ctx.fillStyle = isMe ? '#d4af37' : '#00bcd4';
+        ctx.beginPath();
+        ctx.roundRect(p.x - 11, p.y - 4 - bob, 22, 19, 7);
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+
+        // Głowa + awatar emoji
+        ctx.beginPath();
+        ctx.arc(p.x, p.y - 14 - bob, 13, 0, Math.PI * 2);
+        ctx.fillStyle = '#1b1d24';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = isMe ? '#fce397' : '#80deea';
+        ctx.stroke();
+
+        ctx.font = '16px Segoe UI';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(p.avatar || '🎩', p.x, p.y - 13 - bob);
+
+        // Nick pod/nad postacią
+        ctx.font = 'bold 11px Segoe UI';
+        const nickW = Math.max(44, ctx.measureText(p.nick).width + 12);
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
+        ctx.beginPath();
+        ctx.roundRect(p.x - nickW / 2, p.y - 42 - bob, nickW, 16, 6);
+        ctx.fill();
+        ctx.fillStyle = isMe ? '#fce397' : '#ffffff';
+        ctx.fillText(p.nick, p.x, p.y - 34 - bob);
+
+        // Dymek z czatu nad głową
+        const bubble = chatBubbles.get(p.nick);
+        if (bubble && bubble.until > Date.now()) {
+          ctx.font = '11.5px Segoe UI';
+          const bw = ctx.measureText(bubble.text).width + 16;
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+          ctx.beginPath();
+          ctx.roundRect(p.x - bw / 2, p.y - 68 - bob, bw, 22, 9);
+          ctx.fill();
+          ctx.fillStyle = '#111';
+          ctx.fillText(bubble.text, p.x, p.y - 57 - bob);
+        }
+      }
+
+      function renderHallLoop(now) {
+        requestAnimationFrame(renderHallLoop);
+        if (!inHall) return;
+
+        // 1. Ruch lokalnego gracza
+        let dx = 0, dy = 0;
+        if (keys['w'] || keys['arrowup']) dy -= 1;
+        if (keys['s'] || keys['arrowdown']) dy += 1;
+        if (keys['a'] || keys['arrowleft']) dx -= 1;
+        if (keys['d'] || keys['arrowright']) dx += 1;
+
+        const speed = 3.6;
+        if (dx !== 0 || dy !== 0) {
+          const len = Math.hypot(dx, dy);
+          const nx = myPlayer.x + (dx / len) * speed;
+          const ny = myPlayer.y + (dy / len) * speed;
+          if (!collidesWithStation(nx, myPlayer.y)) myPlayer.x = nx;
+          if (!collidesWithStation(myPlayer.x, ny)) myPlayer.y = ny;
+          myPlayer.walkTick += 0.25;
+
+          if (window.veloraSocket && now - lastEmitTime > 50) {
+            lastEmitTime = now;
+            window.veloraSocket.emit('hall:move', { x: Math.round(myPlayer.x), y: Math.round(myPlayer.y), dir: myPlayer.dir });
+          }
+        } else {
+          myPlayer.walkTick = 0;
+        }
+
+        // 2. Sprawdź najbliższe stanowisko gry
+        nearestStation = null;
+        let minDist = 78;
+        for (const s of STATIONS) {
+          const cx = s.x + s.w / 2;
+          const cy = s.y + s.h / 2;
+          const d = Math.hypot(myPlayer.x - cx, myPlayer.y - cy) - Math.max(s.w, s.h) * 0.35;
+          if (d < minDist) { minDist = d; nearestStation = s; }
+        }
+
+        if (nearestStation) {
+          interactLabel.textContent = `${nearestStation.icon} ${nearestStation.name}`;
+          interactBar.classList.remove('hidden-prompt');
+        } else {
+          interactBar.classList.add('hidden-prompt');
+        }
+
+        // 3. Rysowanie Sali Kasyna (dywan w stylu retro-neon VIP + złote ściany)
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const floorGrad = ctx.createRadialGradient(490, 290, 40, 490, 290, 560);
+        floorGrad.addColorStop(0, '#301454');
+        floorGrad.addColorStop(0.6, '#1f0d38');
+        floorGrad.addColorStop(1, '#120721');
+        ctx.fillStyle = floorGrad;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Wzór dywanu (siatka rombów)
+        ctx.strokeStyle = 'rgba(212, 175, 55, 0.08)';
+        ctx.lineWidth = 1;
+        for (let x = -580; x < canvas.width + 580; x += 48) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 580, 580); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(x, 580); ctx.lineTo(x + 580, 0); ctx.stroke();
+        }
+
+        // Środkowy złoty medalion na podłodze
+        ctx.beginPath();
+        ctx.arc(490, 295, 76, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(212, 175, 55, 0.08)';
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = 'rgba(252, 227, 151, 0.32)';
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(252, 227, 151, 0.28)';
+        ctx.font = 'bold 16px Georgia';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('VELORA VIP', 490, 295);
+
+        // Ściany zewnętrzne (efekt 2.5D)
+        ctx.strokeStyle = '#d4af37';
+        ctx.lineWidth = 6;
+        ctx.strokeRect(20, 32, canvas.width - 40, canvas.height - 52);
+
+        // 4. Rysowanie stanowisk gier (2.5D z podstawą i neonowym blatem)
+        STATIONS.forEach(s => {
+          const isNear = nearestStation && nearestStation.view === s.view;
+
+          // Cień / podstawa 2.5D
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
+          ctx.beginPath();
+          ctx.roundRect(s.x + 4, s.y + 10, s.w, s.h, 14);
+          ctx.fill();
+
+          // Korpus stołu/automatu
+          ctx.fillStyle = s.color;
+          ctx.beginPath();
+          ctx.roundRect(s.x, s.y, s.w, s.h, 14);
+          ctx.fill();
+
+          // Złota / podświetlona ramka
+          ctx.lineWidth = isNear ? 3.5 : 2;
+          ctx.strokeStyle = isNear ? '#ffffff' : s.accent;
+          if (isNear) { ctx.shadowColor = '#fce397'; ctx.shadowBlur = 18; }
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+
+          // Ikona i podpis stanowiska
+          ctx.font = '26px Segoe UI';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(s.icon, s.x + s.w / 2, s.y + s.h / 2 - 10);
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 11.5px Segoe UI';
+          ctx.fillText(s.name, s.x + s.w / 2, s.y + s.h - 14);
+        });
+
+        // 5. Rysowanie wszystkich graczy (posortowane wg osi Y dla efektu głębi 2.5D)
+        const allChars = [
+          ...Array.from(remotePlayers.values()).map(rp => ({ ...rp, isMe: false, tick: 0 })),
+          {
+            x: myPlayer.x,
+            y: myPlayer.y,
+            nick: playerProfile.nick || 'Ty',
+            avatar: playerProfile.avatarType === 'emoji' ? playerProfile.avatarValue : '🎩',
+            isMe: true,
+            tick: myPlayer.walkTick
+          }
+        ].sort((a, b) => a.y - b.y);
+
+        allChars.forEach(ch => drawPlayer(ch, ch.isMe, ch.tick));
+      }
+
+      requestAnimationFrame(renderHallLoop);
     })();
 
 

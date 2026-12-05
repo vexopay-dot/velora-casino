@@ -422,11 +422,47 @@ io.on('connection', (socket) => {
     if (winnerId || isDraw) global.pvpMatches.delete(matchId);
   });
 
+    // ==========================================
+  // SALA KASYNA 2.5D (MULTIPLAYER)
+  // ==========================================
+  if (!global.hallPlayers) global.hallPlayers = new Map();
 
-  socket.on('disconnect', () => {
+  socket.on('hall:join', ({ nick, avatar, x, y }) => {
+    global.hallPlayers.set(socket.id, {
+      id: socket.id,
+      nick: nick || 'Gracz',
+      avatar: avatar || '🎩',
+      x: typeof x === 'number' ? x : 490,
+      y: typeof y === 'number' ? y : 310,
+      dir: 'down'
+    });
+    io.emit('hall:players', Array.from(global.hallPlayers.values()));
+  });
+
+  socket.on('hall:move', ({ x, y, dir }) => {
+    const p = global.hallPlayers.get(socket.id);
+    if (!p) return;
+    p.x = x;
+    p.y = y;
+    p.dir = dir || 'down';
+    socket.broadcast.emit('hall:player_moved', p);
+  });
+
+  socket.on('hall:leave', () => {
+    if (global.hallPlayers.delete(socket.id)) {
+      io.emit('hall:players', Array.from(global.hallPlayers.values()));
+    }
+  });
+
+
+socket.on('disconnect', () => {
     leaveCurrentParty(socket.id);
     users.delete(socket.id);
     broadcastLeaderboard();
+    if (global.hallPlayers && global.hallPlayers.delete(socket.id)) {
+      io.emit('hall:players', Array.from(global.hallPlayers.values()));
+    }
+
   });
 });
 
